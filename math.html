@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#000000">
-<title>수학 시험 정리 · 집합과 명제</title>
+<title>수학 · 집합과 명제</title>
 <style>
-:root{--bg:#000;--card:#1c1c1e;--card2:#2c2c2e;--ink:#f5f5f7;--mut:#98989f;--acc:#4da3ff;--ok:#30d158;--warn:#ffd60a;
+:root{--bg:#000;--card:#1c1c1e;--card2:#2c2c2e;--ink:#f5f5f7;--mut:#98989f;--acc:#4da3ff;--ok:#30d158;--no:#ff453a;--warn:#ffd60a;
   --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;color-scheme:dark}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;min-height:100%;background:var(--bg)}
@@ -20,27 +20,43 @@ h1{margin:0;font-size:21px;font-weight:700;letter-spacing:-.02em;flex:1}
 .tabs{display:flex;background:var(--card);border-radius:12px;padding:3px;position:sticky;top:calc(6px + env(safe-area-inset-top,0px));z-index:2}
 .tabs button{all:unset;cursor:pointer;flex:1;text-align:center;padding:8px 0;border-radius:9px;font-size:14px;font-weight:600;color:var(--mut);transition:background .2s,color .2s}
 .tabs button.on{background:var(--card2);color:var(--ink)}
-.bar{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--mut)}
-.toggle{all:unset;cursor:pointer;padding:6px 12px;border-radius:999px;background:var(--card);color:var(--acc);font-weight:600}
+section{display:flex;flex-direction:column;gap:12px}
+[hidden]{display:none!important}
 .card{background:var(--card);border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:10px;box-shadow:inset 0 0 0 .6px rgba(255,255,255,.12)}
 .card h2{margin:0;font-size:17px;font-weight:700}
-.card h3{margin:4px 0 0;font-size:15px;color:var(--acc)}
-.q{font-size:15px}
-.q .n{font-weight:700;margin-right:4px}
+.why{font-size:14px;color:var(--mut);background:rgba(255,255,255,.04);border-radius:10px;padding:8px 10px}
+.why b{color:var(--ink)}
+.q{font-size:15px}.q .n{font-weight:700;margin-right:4px}
 ul{margin:0;padding-left:18px}li{margin:3px 0}
 table{border-collapse:collapse;width:100%;font-size:14px}
 td,th{padding:7px 8px;border-bottom:1px solid var(--card2);text-align:left}
 th{color:var(--mut);font-weight:600}
-.ans{border-radius:12px;background:rgba(255,255,255,.05);padding:10px 12px;font-size:15px;cursor:pointer;position:relative}
-.ans .body{transition:filter .2s,opacity .2s}
-.ans.hide .body{filter:blur(7px);opacity:.5;user-select:none}
-.ans.hide::after{content:"눌러서 답 보기";position:absolute;inset:0;display:grid;place-items:center;font-size:13px;font-weight:600;color:var(--mut)}
-.ans b{color:var(--ok)}
-.warn{font-size:13px;color:var(--warn);background:rgba(255,214,10,.1);border-radius:10px;padding:8px 10px}
 .key{color:var(--ok);font-weight:700}
+.warn{font-size:13px;color:var(--warn);background:rgba(255,214,10,.1);border-radius:10px;padding:8px 10px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.btn{all:unset;cursor:pointer;text-align:center;padding:10px 14px;border-radius:12px;background:var(--card2);font-weight:600;font-size:14px;transition:transform .12s,background .2s}
+.btn:active{transform:scale(.96)}
+.btn.pri{background:var(--acc);color:#001a33;flex:1}
+.btn.grow{flex:1}
+.btn.ok{background:rgba(48,209,88,.2);color:var(--ok);box-shadow:inset 0 0 0 1.5px var(--ok)}
+.btn.no{background:rgba(255,69,58,.18);color:#ff8a80;box-shadow:inset 0 0 0 1.5px var(--no)}
+.btn:disabled{opacity:.4;pointer-events:none}
+.box{border-radius:12px;background:rgba(255,255,255,.05);padding:10px 12px;font-size:15px}
+.box .t{font-size:12px;font-weight:700;color:var(--mut);margin-bottom:4px}
+.steps{margin:0;padding-left:20px}.steps li{margin:4px 0}
+.steps b{color:var(--ok)}
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{all:unset;cursor:pointer;white-space:nowrap;padding:7px 12px;border-radius:999px;background:var(--card);font-size:13px;font-weight:600;color:var(--mut)}
+.chip.on{background:var(--ink);color:#000}
+.score{display:flex;justify-content:space-between;font-size:13px;color:var(--mut)}
+.score b{color:var(--ink)}
+input{all:unset;box-sizing:border-box;width:100%;border-radius:12px;background:rgba(255,255,255,.06);padding:12px;font-size:17px;color:var(--ink)}
+input:focus{box-shadow:inset 0 0 0 2px var(--acc)}
+.verdict{font-weight:700;font-size:16px}
+.verdict.g{color:var(--ok)}.verdict.x{color:var(--no)}
+.hint{font-size:12px;color:var(--mut)}
 .venn{display:block;margin:4px auto 0;max-width:280px;width:100%}
-section{display:flex;flex-direction:column;gap:12px}
-[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -52,102 +68,235 @@ section{display:flex;flex-direction:column;gap:12px}
   <div class="sub">2학기 2차고사 대비 · 경남정보고 연습문제</div>
   <div class="tabs" id="tabs">
     <button data-t="c" class="on">개념</button>
+    <button data-t="p">유형 연습</button>
     <button data-t="m">객관식</button>
     <button data-t="s">서술형</button>
-    <button data-t="x">실수 포인트</button>
   </div>
-  <div class="bar" id="bar" hidden><span id="cnt"></span><button class="toggle" id="all">답 다 보기</button></div>
   <section id="c"></section>
+  <section id="p" hidden>
+    <div class="chips" id="kinds"></div>
+    <div class="score"><span>맞힘 <b id="sc">0</b> / <b id="tot">0</b></span><span>연속 정답 <b id="st">0</b></span></div>
+    <div id="prob"></div>
+  </section>
   <section id="m" hidden></section>
   <section id="s" hidden></section>
-  <section id="x" hidden></section>
 </div>
 <script>
 const $=s=>document.querySelector(s);
-const card=(h)=>`<div class="card">${h}</div>`;
-const qa=(n,q,a)=>card(`<div class="q"><span class="n">${n}</span>${q}</div><div class="ans hide"><div class="body">${a}</div></div>`);
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=R(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+const fmt=a=>a.length?'{'+[...a].sort((x,y)=>x-y).join(', ')+'}':'∅';
+const range=n=>Array.from({length:n},(_,i)=>i+1);
+const sub=(n,k)=>shuf(range(n)).slice(0,k).sort((a,b)=>a-b);
+const I=(a,b)=>a.filter(x=>b.includes(x)), U_=(a,b)=>[...new Set([...a,...b])].sort((x,y)=>x-y), D=(a,b)=>a.filter(x=>!b.includes(x));
+const isSub=(a,b)=>a.every(x=>b.includes(x));
+const divs=n=>range(n).filter(d=>n%d===0);
+const card=h=>`<div class="card">${h}</div>`;
 
+/* ---------- 개념: 외우는 게 아니라 왜 그런지 ---------- */
 $('#c').innerHTML=[
-card(`<h2>집합</h2><ul>
-<li>집합 = 기준이 분명해서 원소를 딱 정할 수 있는 모임. "아주 큰", "가까운", "신선한"은 기준이 애매해서 집합 아님</li>
-<li><b>공집합 ∅</b>도 집합. 1보다 작은 자연수의 모임 = ∅</li>
-<li><b>∈ / ∉</b> : 원소와 집합 사이 (2 ∈ A)</li>
-<li><b>⊂ / ⊄</b> : 집합과 집합 사이 ({2, 5} ⊂ A). ∅는 모든 집합의 부분집합</li>
-<li><b>n(A)</b> = 원소 개수. n(∅) = 0, n({0}) = 1</li></ul>`),
-card(`<h2>부분집합 개수 (원소 n개)</h2><table>
-<tr><th>구하는 것</th><th>공식</th></tr>
-<tr><td>부분집합</td><td class="key">2ⁿ</td></tr>
-<tr><td>진부분집합</td><td class="key">2ⁿ − 1</td></tr>
-<tr><td>특정 원소 k개 반드시 포함</td><td class="key">2ⁿ⁻ᵏ</td></tr>
-<tr><td>특정 원소 k개 포함 안 함</td><td class="key">2ⁿ⁻ᵏ</td></tr></table>`),
-card(`<h2>집합의 연산</h2><ul>
-<li>A ∩ B 교집합 · A ∪ B 합집합 · A − B (A에만) · Aᶜ (A 밖)</li>
-<li><b>서로소</b> : A ∩ B = ∅</li>
-<li>Aᶜ ∩ Bᶜ = (A ∪ B)ᶜ</li>
-<li class="key">n(A ∪ B) = n(A) + n(B) − n(A ∩ B)</li>
-<li class="key">n(A − B) = n(A) − n(A ∩ B)</li></ul>`),
-card(`<h2>명제</h2><ul>
-<li>명제 = 참/거짓을 판별할 수 있는 문장. <b>거짓인 문장도 명제</b></li>
-<li>진리집합 : 조건을 참으로 만드는 원소들의 집합</li>
-<li>'모든' 명제 → 진리집합 = 전체집합이면 참</li>
-<li>'어떤' 명제 → 진리집합 ≠ ∅ 이면 참</li>
-<li>부정 : '모든' ↔ '어떤' 바꾸고 결론 부정 (≥ ↔ <)</li>
-<li>p → q 참 ⟺ P ⊂ Q. 거짓은 반례 하나면 끝</li></ul>`),
+card(`<h2>집합 · 원소 · 기호</h2><ul>
+<li>집합 = 기준이 분명해서 <b>누가 넣어도 똑같이</b> 원소가 정해지는 모임</li>
+<li>"아주 큰", "가까운", "신선한" → 사람마다 다름 → 집합 아님</li>
+<li>공집합 ∅도 집합. n(∅) = 0, n({0}) = 1</li></ul>
+<div class="why"><b>∈ 냐 ⊂ 냐</b> 판단법 : 왼쪽에 중괄호가 있나 보기<br>숫자 하나 → 원소 → ∈ / ∉<br>{ } 로 묶인 것 → 집합 → ⊂ / ⊄ (안에 있는 게 전부 A에 있어야 ⊂)</div>`),
+card(`<h2>부분집합 개수가 왜 2ⁿ 인지</h2>
+<div class="why">원소 하나하나한테 <b>넣을까 / 뺄까</b> 2가지 선택이 있음<br>원소가 n개면 2 × 2 × … × 2 = <b>2ⁿ</b></div>
+<table><tr><th>상황</th><th>생각</th><th>공식</th></tr>
+<tr><td>부분집합</td><td>전부 넣을지 말지 고름</td><td class="key">2ⁿ</td></tr>
+<tr><td>진부분집합</td><td>자기 자신 하나 빼기</td><td class="key">2ⁿ − 1</td></tr>
+<tr><td>k개 반드시 포함</td><td>그 k개는 이미 결정 → 나머지만 고름</td><td class="key">2ⁿ⁻ᵏ</td></tr>
+<tr><td>k개 포함 안 함</td><td>그 k개도 이미 결정(뺌)</td><td class="key">2ⁿ⁻ᵏ</td></tr></table>
+<div class="why">"1은 넣고 4는 빼라" → 두 개 다 <b>이미 결정</b>된 거라 n − 2</div>`),
+card(`<h2>개수 공식이 왜 그런지</h2>
+<div class="why">n(A) + n(B) 하면 <b>겹친 부분을 두 번 셈</b> → 한 번 빼줌<br>n(A ∪ B) = n(A) + n(B) − n(A ∩ B)</div>
+<div class="why">A − B 는 A에서 <b>겹친 부분만 덜어낸 것</b><br>n(A − B) = n(A) − n(A ∩ B)</div>
+<div class="why">Aᶜ ∩ Bᶜ = A에도 B에도 없음 = <b>합집합 바깥</b> = (A ∪ B)ᶜ<br>그래서 n(A ∪ B) = n(U) − n(Aᶜ ∩ Bᶜ)</div>`),
+card(`<h2>명제 · 참거짓</h2><ul>
+<li>명제 = 참인지 거짓인지 <b>정할 수 있는</b> 문장. 거짓이어도 명제</li>
+<li>'모든' → 예외가 <b>하나라도</b> 있으면 거짓 (반례 하나 찾기)</li>
+<li>'어떤' → 되는 게 <b>하나라도</b> 있으면 참 (예시 하나 찾기)</li>
+<li>부정 : '모든' ↔ '어떤' 바꾸고, 뒤 조건도 반대로 (≥ ↔ <, = ↔ ≠)</li></ul>
+<div class="why">p → q 가 참 = p를 만족하는 건 <b>전부</b> q도 만족 = <b>P ⊂ Q</b><br>그래서 P가 Q 밖으로 삐져나간 원소가 반례</div>`),
 card(`<h2>역 · 대우</h2><table>
-<tr><td>명제</td><td>p → q</td></tr><tr><td>역</td><td>q → p</td></tr><tr><td>대우</td><td>~q → ~p</td></tr></table>
-<div class="key">명제와 대우는 참/거짓이 항상 같음 (역은 상관없음)</div>`),
-card(`<h2>필요 · 충분조건</h2><ul>
-<li>P ⊂ Q → p는 q이기 위한 <b>충분조건</b></li>
-<li>Q ⊂ P → p는 q이기 위한 <b>필요조건</b></li>
+<tr><td>명제</td><td>p → q</td></tr><tr><td>역</td><td>q → p (순서만 바꿈)</td></tr><tr><td>대우</td><td>~q → ~p (순서 바꾸고 둘 다 부정)</td></tr></table>
+<div class="why">P ⊂ Q 이면 Q 바깥은 당연히 P 바깥 → Qᶜ ⊂ Pᶜ<br>그래서 <b>명제와 대우는 참거짓이 항상 같음</b>. 역은 따로 확인해야 함</div>
+<div class="why">~p 를 부정하면 p. ~p → q 의 대우는 <b>~q → p</b></div>`),
+card(`<h2>필요 · 충분조건</h2>
+<div class="why">진리집합 P, Q 를 구하고 <b>누가 누구 안에 들어가는지</b>만 보면 됨</div><ul>
+<li>P ⊂ Q (p → q 참) → p는 <b>충분조건</b></li>
+<li>Q ⊂ P (q → p 참) → p는 <b>필요조건</b></li>
 <li>P = Q → <b>필요충분조건</b></li></ul>
-<div class="key">작은 집합 = 충분, 큰 집합 = 필요</div>`)
+<div class="why">외우는 법 : <b>작은 쪽이 충분</b>, 큰 쪽이 필요<br>"3의 약수면 9의 약수이기에 <b>충분</b>하지만, 9의 약수라고 꼭 3의 약수일 필요는 없음 (9)"</div>`)
 ].join('');
 
+/* ---------- 유형 연습: 숫자가 매번 바뀜 ---------- */
+const DEF=[
+ ['10 이하의 짝수',[2,4,6,8,10]],['10 이하의 소수',[2,3,5,7]],['12의 약수',[1,2,3,4,6,12]],['9의 약수',[1,3,9]],
+ ['10 이하의 홀수',[1,3,5,7,9]],['15의 약수',[1,3,5,15]],['10보다 작은 3의 배수',[3,6,9]],['8의 약수',[1,2,4,8]],
+ ['20 이하의 4의 배수',[4,8,12,16,20]],['18의 약수',[1,2,3,6,9,18]],['1 미만의 자연수',[]]
+];
+const G={
+ count:()=>{
+  const n=R(3,6),A=sub(9,n),k=R(0,4),S=fmt(A);
+  if(k===0)return{q:`A = ${S} 의 부분집합의 개수`,a:2**n,steps:[`원소가 ${n}개`,`원소마다 넣는다/뺀다 2가지`,`2<sup>${n}</sup> = <b>${2**n}</b>`]};
+  if(k===1)return{q:`A = ${S} 의 진부분집합의 개수`,a:2**n-1,steps:[`부분집합은 2<sup>${n}</sup> = ${2**n}개`,`진부분집합은 자기 자신 A 하나를 뺌`,`${2**n} − 1 = <b>${2**n-1}</b>`]};
+  if(k===2){const m=R(1,2),inc=shuf(A).slice(0,m).sort((a,b)=>a-b);
+   return{q:`A = ${S} 의 부분집합 중 ${inc.join(', ')}${m>1?'를 모두':'을'} 원소로 갖는 것의 개수`,a:2**(n-m),steps:[`${inc.join(', ')}는 반드시 넣으니까 이미 결정`,`나머지 ${n}−${m} = ${n-m}개만 넣을지 말지 고름`,`2<sup>${n-m}</sup> = <b>${2**(n-m)}</b>`]}}
+  if(k===3){const [x,y]=shuf(A);
+   return{q:`A = ${S} 의 부분집합 중 ${x}은 원소로 갖고 ${y}는 갖지 않는 것의 개수`,a:2**(n-2),steps:[`${x}는 넣기로, ${y}는 빼기로 이미 결정 → 2개 고정`,`나머지 ${n-2}개만 고름`,`2<sup>${n-2}</sup> = <b>${2**(n-2)}</b>`]}}
+  const x=A[0];return{q:`A = ${S} 일 때 {${x}} ⊂ X ⊂ A 를 만족하는 집합 X의 개수`,a:2**(n-1),steps:[`{${x}} ⊂ X → X에 ${x}가 반드시 들어감`,`X ⊂ A → X는 A의 부분집합`,`즉 ${x}를 포함하는 A의 부분집합 → 2<sup>${n}−1</sup> = <b>${2**(n-1)}</b>`]};
+ },
+ ie:()=>{
+  const c=R(2,9),a=c+R(3,20),b=c+R(2,14),u=a+b-c,k=R(0,3);
+  if(k===0)return{q:`n(A) = ${a}, n(B) = ${b}, n(A ∩ B) = ${c} 일 때 n(A ∪ B)`,a:u,steps:[`n(A ∪ B) = n(A) + n(B) − n(A ∩ B)`,`= ${a} + ${b} − ${c} = <b>${u}</b>`,`겹친 ${c}개를 두 번 셌으니까 한 번 빼는 것`]};
+  if(k===1)return{q:`n(A) = ${a}, n(B) = ${b}, n(A ∪ B) = ${u} 일 때 n(A ∩ B)`,a:c,steps:[`공식에 아는 것 넣기 : ${u} = ${a} + ${b} − n(A ∩ B)`,`${u} = ${a+b} − n(A ∩ B)`,`n(A ∩ B) = ${a+b} − ${u} = <b>${c}</b>`]};
+  const d=R(2,9),t=u+d;
+  if(k===2)return{q:`n(U) = ${t}, n(A) = ${a}, n(B) = ${b}, n(Aᶜ ∩ Bᶜ) = ${d} 일 때 n(A ∩ B)`,a:c,steps:[`Aᶜ ∩ Bᶜ = (A ∪ B)ᶜ → 합집합 바깥이 ${d}개`,`n(A ∪ B) = ${t} − ${d} = ${u}`,`n(A ∩ B) = ${a} + ${b} − ${u} = <b>${c}</b>`]};
+  return{q:`n(U) = ${t}, n(A) = ${a}, n(B) = ${b}, n(Aᶜ ∩ Bᶜ) = ${d} 일 때 n(A − B)`,a:a-c,steps:[`n(A ∪ B) = ${t} − ${d} = ${u}`,`n(A ∩ B) = ${a} + ${b} − ${u} = ${c}`,`n(A − B) = n(A) − n(A ∩ B) = ${a} − ${c} = <b>${a-c}</b>`]};
+ },
+ ops:()=>{
+  const N=R(7,10),U=range(N);let A,B;do{A=sub(N,R(3,5));B=sub(N,R(3,5))}while(!I(A,B).length||isSub(A,B)||isSub(B,A));
+  const ab=I(A,B),ops=[
+   ['A ∩ B',ab,[`A와 B에 <b>둘 다</b> 있는 것만`]],
+   ['A ∪ B',U_(A,B),[`A나 B 중 <b>하나라도</b> 있으면 다 (겹치는 건 한 번만)`]],
+   ['A − B',D(A,B),[`A에서 B에도 있는 ${fmt(ab)}를 뺌`]],
+   ['B − A',D(B,A),[`B에서 A에도 있는 ${fmt(ab)}를 뺌`]],
+   ['Aᶜ',D(U,A),[`U에서 A에 있는 걸 전부 뺌`]],
+   ['Aᶜ ∩ Bᶜ',D(U,U_(A,B)),[`Aᶜ ∩ Bᶜ = (A ∪ B)ᶜ`,`A ∪ B = ${fmt(U_(A,B))}`,`U에서 그걸 뺌`]]];
+  const [nm,ans,st]=pick(ops);
+  return{q:`U = {1, 2, …, ${N}}, A = ${fmt(A)}, B = ${fmt(B)} 일 때 <b>${nm}</b> 를 구하시오`,set:ans,steps:[...st,`답 : <b>${fmt(ans)}</b>`]};
+ },
+ sym:()=>{
+  const [nm,A]=pick(DEF.slice(0,10));let item,ans,st;
+  if(Math.random()<.5){const x=R(1,12);item=String(x);ans=A.includes(x)?'∈':'∉';st=[`${x}는 숫자 하나 = <b>원소</b> → ∈ 아니면 ∉`,`A = ${fmt(A)} 에 ${x}가 ${A.includes(x)?'있음':'없음'} → <b>${ans}</b>`]}
+  else{let S;const r=Math.random();
+   if(r<.15){item='∅';ans='⊂';st=[`∅는 <b>모든 집합의 부분집합</b>`,`→ <b>⊂</b>`]}
+   else{S=r<.55?shuf(A).slice(0,R(1,Math.min(3,A.length))).sort((a,b)=>a-b):sub(12,R(2,3));item=fmt(S);ans=isSub(S,A)?'⊂':'⊄';
+    const out=D(S,A);st=[`중괄호로 묶임 = <b>집합</b> → ⊂ 아니면 ⊄`,`A = ${fmt(A)}`,out.length?`${out.join(', ')}가 A에 없음 → <b>⊄</b>`:`안에 있는 게 전부 A에 있음 → <b>⊂</b>`]}}
+  return{q:`A = {x | x는 ${nm}} 일 때 &nbsp;<b>${item} □ A</b>&nbsp; 에 알맞은 기호`,choices:['∈','∉','⊂','⊄'],a:ans,steps:st};
+ },
+ disj:()=>{
+  const [an,A]=pick(DEF.slice(0,10));let bn,B;
+  if(Math.random()<.5){let n2;[n2,B]=pick(DEF.filter(d=>d[0]!==an));bn=`{x | x는 ${n2}}`}
+  else{B=sub(30,3);if(Math.random()<.5){B=D(B,A);while(B.length<2)B=U_(B,[pick(D(range(30),A))])}bn=fmt(B)}
+  const it=I(A,B),ans=it.length?'×':'○';
+  return{q:`A = {x | x는 ${an}} 와 ${bn} 는 서로소인가?`,choices:['○','×'],a:ans,steps:[`A = ${fmt(A)}`,`B = ${fmt(B)}`,`A ∩ B = ${fmt(it)} → ${it.length?'겹치는 게 있음 → <b>서로소 아님 ×</b>':'공통 원소 없음 → <b>서로소 ○</b>'}`]};
+ },
+ list:()=>{
+  const [nm,A]=pick(DEF.filter(d=>d[1].length));
+  return{q:`{x | x는 ${nm}} 을 원소나열법으로 나타내시오`,set:A,steps:[`조건을 만족하는 수를 하나씩 다 적기`,nm.includes('약수')?`약수는 1이랑 자기 자신 빼먹지 말기`:nm.includes('소수')?`1은 소수 아님!`:`범위 끝 숫자 포함인지 확인 (이하 = 포함, 보다 작은 = 미포함)`,`답 : <b>${fmt(A)}</b>`]};
+ },
+ truth:()=>{
+  const C=[['x² ≥ 0',1,1,'','x = 0'],['x² > 0',0,1,'x = 0','x = 1'],['x² < 0',0,0,'x = 0',''],['x + 1 > x',1,1,'','x = 0'],
+   ['x − 3 = 0',0,1,'x = 0','x = 3'],['x² = −1',0,0,'x = 0',''],['x ≠ 2',0,1,'x = 2','x = 0'],['x² − 4 = 0',0,1,'x = 0','x = 2'],
+   ['x² + 1 > 0',1,1,'','x = 0'],['x − 1 ≠ 0',0,1,'x = 1','x = 0']];
+  const [c,all,some,ce,ex]=pick(C),isAll=Math.random()<.5,ans=(isAll?all:some)?'참':'거짓';
+  const st=isAll?[`'모든' → 예외(반례)가 하나라도 있으면 거짓`,all?`어떤 실수를 넣어도 ${c} 가 성립 → <b>참</b>`:`${ce} 를 넣으면 성립 안 함 → 반례 → <b>거짓</b>`]
+   :[`'어떤' → 되는 게 하나라도 있으면 참`,some?`${ex} 를 넣으면 성립 → <b>참</b>`:`어떤 실수를 넣어도 성립 안 함 (진리집합 = ∅) → <b>거짓</b>`];
+  return{q:`${isAll?'모든':'어떤'} 실수 x에 대하여 ${c} 이다.`,choices:['참','거짓'],a:ans,steps:st};
+ },
+ neg:()=>{
+  const k=R(2,9),ops=[['≥','<'],['>','≤'],['<','≥'],['≤','>']],[o,no]=pick(ops),isAll=Math.random()<.5,q1=isAll?'모든':'어떤',q2=isAll?'어떤':'모든';
+  const flip={'≥':'≤','>':'<','<':'>','≤':'≥'};
+  const a=`${q2} 자연수 x에 대하여 x ${no} ${k}`;
+  const ch=shuf([a,`${q1} 자연수 x에 대하여 x ${no} ${k}`,`${q2} 자연수 x에 대하여 x ${o} ${k}`,`${q2} 자연수 x에 대하여 x ${flip[o]} ${k}`]);
+  return{q:`'${q1} 자연수 x에 대하여 x ${o} ${k} 이다' 의 부정`,choices:ch,a,steps:[`① '${q1}' → '${q2}' 로 바꿈`,`② 조건 x ${o} ${k} 를 반대로 → x ${no} ${k} (등호 붙는 쪽도 바뀜)`,`답 : <b>${a}</b>`]};
+ },
+ contra:()=>{
+  const L1=pick(['p','~p']),L2=pick(['q','~q']),ng=x=>x[0]==='~'?x.slice(1):'~'+x;
+  const orig=`${L1} → ${L2}`,rev=`${L2} → ${L1}`,con=`${ng(L2)} → ${ng(L1)}`,k=R(0,2);
+  const pool=[rev,con,`${ng(L1)} → ${ng(L2)}`,`${L1} → ${ng(L2)}`,`${ng(L2)} → ${L1}`,`${L2} → ${ng(L1)}`];
+  const a=k===1?rev:con,ch=shuf([a,...shuf(pool.filter(x=>x!==a)).slice(0,3)]);
+  const q=k===0?`명제 ${orig} 의 대우는?`:k===1?`명제 ${orig} 의 역은?`:`명제 ${orig} 가 참일 때, 항상 참인 것은?`;
+  const st=k===1?[`역 = 순서만 바꿈`,`→ <b>${rev}</b>`]:[`대우 = 순서 바꾸고 둘 다 부정`,`${L2}의 부정 → ${ng(L2)}, ${L1}의 부정 → ${ng(L1)}`,`→ <b>${con}</b>`,...(k===2?[`명제가 참이면 대우도 항상 참 (역은 보장 안 됨)`]:[]),`~~p = p (두 번 부정하면 원래대로)`];
+  return{q,choices:ch,a,steps:st};
+ },
+ cond:()=>{
+  const CH=['충분조건','필요조건','필요충분조건','아무 조건도 아님'];
+  const verdict=(pq,qp)=>pq&&qp?'필요충분조건':pq?'충분조건':qp?'필요조건':'아무 조건도 아님';
+  const k=R(0,2);
+  if(k===1){const a=R(-4,0),b=R(1,4),c=R(a,b-1),d=R(c+1,b+R(0,2)),sw=Math.random()<.5;
+   const [x1,x2]=sw?[[c,d],[a,b]]:[[a,b],[c,d]];const inS=(x,y)=>x[0]>=y[0]&&x[1]<=y[1];const pq=inS(x1,x2),qp=inS(x2,x1);
+   return{q:`p : ${x1[0]} ≤ x ≤ ${x1[1]}, q : ${x2[0]} ≤ x ≤ ${x2[1]} 일 때 p는 q이기 위한 무슨 조건?`,choices:CH,a:verdict(pq,qp),steps:[`수직선에 두 구간 그려보기`,pq&&qp?'두 구간 같음 → <b>필요충분조건</b>':pq?`p 구간이 q 구간 안에 쏙 들어감 (P ⊂ Q) → 작은 쪽 p는 <b>충분조건</b>`:qp?`q 구간이 p 구간 안에 들어감 (Q ⊂ P) → 큰 쪽 p는 <b>필요조건</b>`:`삐져나와서 서로 안 들어감 → <b>아무 조건도 아님</b>`]}}
+  let p,q,P,Q,ps,qs;
+  if(k===0){const nums=[2,3,4,6,8,9,12,16,18];let a,b;do{a=pick(nums);b=pick(nums)}while(a===b);
+   P=divs(a);Q=divs(b);p=`x는 ${a}의 약수`;q=`x는 ${b}의 약수`;ps=fmt(P);qs=fmt(Q)}
+  else{const a=R(2,6),t=R(0,2);p=`x = ${a}`;P=[a];ps=`{${a}}`;
+   if(t===0){q=`x − ${a} = 0`;Q=[a];qs=`{${a}}`}else if(t===1){q=`x² = ${a*a}`;Q=[-a,a];qs=`{−${a}, ${a}}`}else{q=`x² − ${a}x = 0`;Q=[0,a];qs=`{0, ${a}}`}}
+  const pq=isSub(P,Q),qp=isSub(Q,P);
+  return{q:`p : ${p}, q : ${q} 일 때 p는 q이기 위한 무슨 조건?`,choices:CH,a:verdict(pq,qp),
+   steps:[`진리집합부터 : P = ${ps}, Q = ${qs}`,pq&&qp?'P = Q → <b>필요충분조건</b>':pq?`P ⊂ Q (p가 더 작음) → <b>충분조건</b>`:qp?`Q ⊂ P (p가 더 큼) → <b>필요조건</b>`:`서로 포함 안 됨 → <b>아무 조건도 아님</b>`]};
+ }
+};
+const KINDS=[['all','전체'],['count','부분집합 개수'],['ie','개수 공식'],['ops','집합 연산'],['list','원소나열'],['sym','∈ ⊂ 기호'],['disj','서로소'],['truth','모든·어떤'],['neg','부정'],['contra','역·대우'],['cond','필요충분']];
+let kind='all',cur=null,done=false,sc=0,tot=0,st=0;
+$('#kinds').innerHTML=KINDS.map(([k,n])=>`<button class="chip${k==='all'?' on':''}" data-k="${k}">${n}</button>`).join('');
+$('#kinds').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;kind=b.dataset.k;
+ document.querySelectorAll('#kinds .chip').forEach(x=>x.classList.toggle('on',x===b));next()};
+const parseSet=s=>{if(/∅|공집합|없/.test(s))return[];return[...new Set((s.match(/-?\d+/g)||[]).map(Number))].sort((a,b)=>a-b)};
+function next(){
+ const k=kind==='all'?pick(Object.keys(G)):kind;cur=G[k]();done=false;
+ let inp;
+ if(cur.choices)inp=`<div class="row" id="chs">${cur.choices.map(c=>`<button class="btn grow" data-c="${c}">${c}</button>`).join('')}</div>`;
+ else inp=`<input id="in" inputmode="${cur.set?'text':'numeric'}" placeholder="${cur.set?'예: 1, 3, 5  (없으면 ∅)':'숫자 입력'}" autocomplete="off">
+  ${cur.set?'<div class="hint">숫자만 쉼표로 구분해서 쓰면 됨. 중괄호 안 써도 됨</div>':''}
+  <div class="row"><button class="btn" id="hintb">힌트</button><button class="btn pri" id="chk">확인</button></div>`;
+ $('#prob').innerHTML=card(`<div class="q">${cur.q}</div>${inp}<div id="hintbox"></div><div id="fb"></div>`);
+ if(cur.choices){$('#chs').onclick=e=>{const b=e.target.closest('.btn');if(b)grade(b.dataset.c,b)}}
+ else{$('#chk').onclick=()=>grade($('#in').value);$('#in').onkeydown=e=>{if(e.key==='Enter')grade($('#in').value)};
+  $('#hintb').onclick=()=>{$('#hintbox').innerHTML=`<div class="box"><div class="t">힌트</div>${cur.steps[0]}</div>`;$('#hintb').disabled=true}}
+}
+function grade(v,btn){
+ if(done)return;let ok;
+ if(cur.choices){ok=v===cur.a;document.querySelectorAll('#chs .btn').forEach(b=>{if(b.dataset.c===cur.a)b.classList.add('ok');else if(b!==btn)b.disabled=true});if(!ok)btn.classList.add('no')}
+ else{if(!v.trim())return;ok=cur.set?JSON.stringify(parseSet(v))===JSON.stringify(cur.set):Number(v.replace(/[^\d-]/g,''))===cur.a;$('#in').disabled=true;$('#chk').disabled=true;$('#hintb').disabled=true}
+ done=true;tot++;if(ok){sc++;st++}else st=0;$('#sc').textContent=sc;$('#tot').textContent=tot;$('#st').textContent=st;
+ const ans=cur.choices?cur.a:cur.set?fmt(cur.set):cur.a;
+ $('#hintbox').innerHTML='';
+ $('#fb').innerHTML=`<div class="verdict ${ok?'g':'x'}">${ok?'정답':'틀림 · 답 '+ans}</div>
+ <div class="box"><div class="t">풀이</div><ol class="steps">${cur.steps.map(s=>`<li>${s}</li>`).join('')}</ol></div>
+ <div class="row"><button class="btn pri" id="nx">다음 문제</button></div>`;
+ $('#nx').onclick=next;
+}
+next();
+
+/* ---------- 선생님 문제 : 힌트 → 풀이 ---------- */
+const qa=(n,q,h,a)=>card(`<div class="q"><span class="n">${n}</span>${q}</div>
+ <div class="row"><button class="btn grow" data-r="h">힌트</button><button class="btn grow" data-r="a">풀이 보기</button></div>
+ <div class="box" data-h hidden><div class="t">힌트</div>${h}</div><div class="box" data-a hidden><div class="t">풀이</div>${a}</div>`);
+const V1=`<svg class="venn" viewBox="0 0 280 150"><rect x="2" y="2" width="276" height="146" rx="12" fill="none" stroke="#98989f"/><circle cx="105" cy="75" r="55" fill="none" stroke="#4da3ff"/><circle cx="170" cy="75" r="55" fill="none" stroke="#30d158"/><g fill="#f5f5f7" font-size="15" text-anchor="middle"><text x="75" y="70">1</text><text x="75" y="95">5</text><text x="138" y="70">2</text><text x="138" y="95">8</text><text x="200" y="85">4</text><text x="255" y="30">10</text><text x="140" y="142">6</text></g><g fill="#98989f" font-size="13"><text x="60" y="30">A</text><text x="205" y="30">B</text><text x="10" y="18">U</text></g></svg>`;
+const V2=`<svg class="venn" viewBox="0 0 280 150"><rect x="2" y="2" width="276" height="146" rx="12" fill="none" stroke="#98989f"/><circle cx="105" cy="75" r="55" fill="none" stroke="#4da3ff"/><circle cx="170" cy="75" r="55" fill="none" stroke="#30d158"/><g fill="#f5f5f7" font-size="14" text-anchor="middle"><text x="75" y="60">4</text><text x="75" y="80">6</text><text x="75" y="100">8</text><text x="138" y="70">2</text><text x="138" y="95">10</text><text x="200" y="70">1</text><text x="200" y="95">5</text><text x="250" y="140">3 7 9</text></g><g fill="#98989f" font-size="13"><text x="60" y="30">A</text><text x="205" y="30">B</text><text x="10" y="18">U</text></g></svg>`;
 $('#m').innerHTML=[
-qa('1.','다음 중 집합인 것을 모두 고르시오.<br>(1) 10보다 큰 자연수 (2) 사물놀이 전통 악기 (3) 3에 가까운 자연수 (4) 아주 큰 수 (5) 1보다 작은 자연수','<b>(1) (2) (5)</b> — (5)는 공집합도 집합이라서'),
-qa('2.','10 이하의 소수의 집합 A, □에 알맞은 기호','A = {2, 3, 5, 7}<br>(1) 1 <b>∉</b> A (2) 2 <b>∈</b> A (3) 5 <b>∈</b> A (4) 6 <b>∉</b> A<br>(5) ∅ <b>⊂</b> A (6) {1, 3} <b>⊄</b> A (7) {2, 5} <b>⊂</b> A (8) {2, 4, 6} <b>⊄</b> A'),
-qa('3.','(1) n({2}) (2) n({a, b, c, d}) (3) n(∅) (4) n({1,2,3,4}) − n({1,5}) (5) n({0}) + n(∅)','(1) <b>1</b> (2) <b>4</b> (3) <b>0</b> (4) 4 − 2 = <b>2</b> (5) 1 + 0 = <b>1</b>'),
-qa('4.','A = {1, 2, 3, 4}<br>(1) 부분집합 개수 (2) 진부분집합 개수 (3) 1, 2 모두 포함 (4) 1은 포함, 4는 미포함 (5) {1} ⊂ X ⊂ A','(1) 2⁴ = <b>16</b> (2) 2⁴ − 1 = <b>15</b> (3) 2⁴⁻² = <b>4</b> (4) 2⁴⁻² = <b>4</b> (5) 2⁴⁻¹ = <b>8</b>'),
-qa('5.','A = {x | x는 10 이하의 짝수}와 서로소이면 ○<br>(1) {12, 22, 32} (2) {1, 8, 10} (3) 10 이하의 소수 (4) 9의 약수 (5) 1 미만의 자연수','A = {2, 4, 6, 8, 10}<br>(1) <b>○</b> (2) <b>×</b> 교집합 {8, 10} (3) <b>×</b> 교집합 {2} (4) <b>○</b> (5) <b>○</b> ∅라서'),
-qa('6.',`벤다이어그램 보고 구하기<svg class="venn" viewBox="0 0 280 150"><rect x="2" y="2" width="276" height="146" rx="12" fill="none" stroke="#98989f"/><circle cx="105" cy="75" r="55" fill="none" stroke="#4da3ff"/><circle cx="170" cy="75" r="55" fill="none" stroke="#30d158"/><g fill="#f5f5f7" font-size="15" text-anchor="middle"><text x="75" y="70">1</text><text x="75" y="95">5</text><text x="138" y="70">2</text><text x="138" y="95">8</text><text x="200" y="85">4</text><text x="255" y="30">10</text><text x="140" y="142">6</text></g><g fill="#98989f" font-size="13"><text x="60" y="30">A</text><text x="205" y="30">B</text><text x="10" y="18">U</text></g></svg>`,'(1) A = {1, 2, 5, 8}, B = {2, 4, 8}<br>(2) Aᶜ = {4, 6, 10}, Bᶜ = {1, 5, 6, 10}<br>(3) A − B = {1, 5}, B − A = {4}<br>(4) A ∩ B = {2, 8}<br>(5) A ∪ B = {1, 2, 4, 5, 8}<br>(6) Aᶜ ∩ Bᶜ = <b>{6, 10}</b>'),
-qa('7.','n(U) = 50, n(A) = 35, n(B) = 16, n(Aᶜ ∩ Bᶜ) = 5<br>(1) n(A ∩ B) (2) n(A − B)','n(A ∪ B) = 50 − 5 = 45<br>(1) 35 + 16 − 45 = <b>6</b><br>(2) 35 − 6 = <b>29</b>'),
-qa('8.','명제인 것을 모두 고르시오.<br>(1) 5 ≥ 2 + 1 (2) 1 + 3 = 5 (3) 수박은 신선한 과일이다 (4) 평행선의 동위각은 크기가 같다','<b>(1) (2) (4)</b> — (2)는 거짓이지만 명제'),
-qa('9.','참 거짓 판별<br>(1) 어떤 x, x > 1 (2) 모든 x, x² ≥ 0 (3) 어떤 x, x − 3 = 0 (4) 모든 x, x − 1 = 0 (5) 어떤 x, x² < 0 (6) 어떤 x, x − 1 ≠ 0','(1) <b>참</b> (2) <b>참</b> (3) <b>참</b> (4) <b>거짓</b> (5) <b>거짓</b> (6) <b>참</b>'),
-qa('10.','참 거짓 판별<br>(1) x가 4의 약수이면 2의 약수 (2) x가 9의 배수이면 3의 배수 (3) x > 1이면 x > 6 (4) x = 2이면 x² = 4','(1) <b>거짓</b> {1,2,4} ⊄ {1,2}<br>(2) <b>참</b><br>(3) <b>거짓</b> 반례 x = 2<br>(4) <b>참</b>'),
-qa('11.','~p → q 의 (1) 역 (2) 대우','(1) 역 : <b>q → ~p</b><br>(2) 대우 : <b>~q → p</b>'),
-qa('12.','~p → q가 참일 때 항상 참인 것?<br>① q→~p ② p→q ③ ~p→~q ④ ~q→p ⑤ ~q→~p','<b>④ ~q → p</b> — 대우라서 항상 참'),
-qa('13.','p는 q이기 위한 어떤 조건?<br>(1) p: 3의 약수, q: 9의 약수 (2) p: −2 ≤ x ≤ 2, q: 0 ≤ x ≤ 1 (3) p: x = 4, q: x − 4 = 0','(1) {1,3} ⊂ {1,3,9} → <b>충분조건</b><br>(2) Q ⊂ P → <b>필요조건</b><br>(3) P = Q → <b>필요충분조건</b>')
+qa('1.','다음 중 집합인 것을 모두 고르시오.<br>(1) 10보다 큰 자연수 (2) 사물놀이 전통 악기 (3) 3에 가까운 자연수 (4) 아주 큰 수 (5) 1보다 작은 자연수','누가 판단해도 똑같이 원소가 정해지는지 보기','(3) "가까운", (4) "아주 큰"은 사람마다 기준 다름 → 집합 아님<br>(5)는 원소가 없지만 공집합도 집합<br>답 : <b>(1) (2) (5)</b>'),
+qa('2.','10 이하의 소수의 집합 A, □에 알맞은 기호<br>(1) 1□A (2) 2□A (3) 5□A (4) 6□A (5) ∅□A (6) {1,3}□A (7) {2,5}□A (8) {2,4,6}□A','먼저 A를 원소나열 (1은 소수 아님). 숫자 하나면 ∈, 중괄호면 ⊂','A = {2, 3, 5, 7}<br>(1) <b>∉</b> (2) <b>∈</b> (3) <b>∈</b> (4) <b>∉</b><br>(5) <b>⊂</b> ∅는 모든 집합의 부분집합<br>(6) <b>⊄</b> 1이 A에 없음 (7) <b>⊂</b> (8) <b>⊄</b> 4, 6이 없음'),
+qa('3.','(1) n({2}) (2) n({a,b,c,d}) (3) n(∅) (4) n({1,2,3,4}) − n({1,5}) (5) n({0}) + n(∅)','중괄호 안에 있는 개수만 셈. 0도 원소 하나','(1) <b>1</b> (2) <b>4</b> (3) <b>0</b> (4) 4 − 2 = <b>2</b><br>(5) {0}은 원소 0이 하나 있음 → 1 + 0 = <b>1</b>'),
+qa('4.','A = {1,2,3,4}<br>(1) 부분집합 (2) 진부분집합 (3) 1, 2 모두 포함 (4) 1은 포함 4는 미포함 (5) {1} ⊂ X ⊂ A','원소마다 넣을지 말지 2가지. 이미 정해진 원소는 빼고 셈','(1) 2⁴ = <b>16</b> (2) 자기 자신 빼서 <b>15</b><br>(3) 1, 2는 결정 → 남은 2개 → 2² = <b>4</b><br>(4) 1(넣음), 4(뺌) 결정 → 2² = <b>4</b><br>(5) 1을 반드시 포함 → 2³ = <b>8</b>'),
+qa('5.','A = {x | x는 10 이하의 짝수}와 서로소이면 ○<br>(1) {12,22,32} (2) {1,8,10} (3) 10 이하의 소수 (4) 9의 약수 (5) 1 미만의 자연수','서로소 = 교집합이 ∅. 각각 원소나열해서 A랑 겹치는지','A = {2,4,6,8,10}<br>(1) <b>○</b> 다 10 넘음 (2) <b>×</b> {8,10} 겹침 (3) <b>×</b> 2 겹침 ({2,3,5,7})<br>(4) <b>○</b> {1,3,9} (5) <b>○</b> ∅는 누구랑도 안 겹침'),
+qa('6.','벤다이어그램 보고 A, B, Aᶜ, Bᶜ, A−B, B−A, A∩B, A∪B, Aᶜ∩Bᶜ'+V1,'원 안 숫자 = 그 집합 원소. 박스 안 원 밖 = 둘 다 아님','A = {1,2,5,8}, B = {2,4,8}<br>Aᶜ = {4,6,10}, Bᶜ = {1,5,6,10}<br>A−B = {1,5}, B−A = {4}<br>A∩B = {2,8}, A∪B = {1,2,4,5,8}<br>Aᶜ∩Bᶜ = 원 둘 다 바깥 = <b>{6,10}</b>'),
+qa('7.','n(U)=50, n(A)=35, n(B)=16, n(Aᶜ∩Bᶜ)=5<br>(1) n(A∩B) (2) n(A−B)','Aᶜ∩Bᶜ = (A∪B)ᶜ. 그럼 n(A∪B)부터 나옴','n(A∪B) = 50 − 5 = 45<br>(1) 45 = 35 + 16 − n(A∩B) → <b>6</b><br>(2) 35 − 6 = <b>29</b>'),
+qa('8.','명제인 것을 모두<br>(1) 5 ≥ 2+1 (2) 1+3 = 5 (3) 수박은 신선한 과일 (4) 평행선의 동위각은 같다','참인지가 아니라 참/거짓을 "정할 수 있는지"','(2)는 거짓이지만 거짓이라고 정할 수 있음 → 명제<br>(3) "신선한"은 기준 애매 → 명제 아님<br>답 : <b>(1) (2) (4)</b>'),
+qa('9.','(1) 어떤 x, x>1 (2) 모든 x, x²≥0 (3) 어떤 x, x−3=0 (4) 모든 x, x−1=0 (5) 어떤 x, x²<0 (6) 어떤 x, x−1≠0','모든 → 반례 하나 찾기 / 어떤 → 예시 하나 찾기','(1) x=2 → <b>참</b> (2) 제곱은 항상 0 이상 → <b>참</b> (3) x=3 → <b>참</b><br>(4) x=0이면 안 됨 → <b>거짓</b> (5) 제곱이 음수인 실수 없음 → <b>거짓</b> (6) x=0 → <b>참</b>'),
+qa('10.','(1) 4의 약수 → 2의 약수 (2) 9의 배수 → 3의 배수 (3) x>1 → x>6 (4) x=2 → x²=4','P ⊂ Q 인지 보기. 아니면 삐져나온 원소가 반례','(1) {1,2,4} ⊄ {1,2}, 반례 4 → <b>거짓</b><br>(2) 9의 배수는 전부 3의 배수 → <b>참</b><br>(3) 반례 x=2 → <b>거짓</b> (4) <b>참</b>'),
+qa('11.','~p → q 의 (1) 역 (2) 대우','역 = 순서만, 대우 = 순서 + 둘 다 부정. ~p의 부정은 p','(1) 역 : <b>q → ~p</b><br>(2) 대우 : q 부정 ~q, ~p 부정 p → <b>~q → p</b>'),
+qa('12.','~p → q 참일 때 항상 참인 것<br>① q→~p ② p→q ③ ~p→~q ④ ~q→p ⑤ ~q→~p','참거짓이 항상 같은 건 대우뿐','대우 = ~q → p → <b>④</b><br>① 은 역이라 보장 안 됨'),
+qa('13.','p는 q이기 위한 어떤 조건?<br>(1) p: 3의 약수, q: 9의 약수 (2) p: −2≤x≤2, q: 0≤x≤1 (3) p: x=4, q: x−4=0','P, Q 구하고 작은 쪽이 충분','(1) {1,3} ⊂ {1,3,9} p가 작음 → <b>충분조건</b><br>(2) [0,1]이 [−2,2] 안 → p가 큼 → <b>필요조건</b><br>(3) 둘 다 {4} → <b>필요충분조건</b>')
 ].join('');
-
 $('#s').innerHTML=[
-qa('1.','조건제시법 ↔ 원소나열법<br>(1) {x | x는 10보다 작은 4의 배수} (2) {1, 2, 5, 10}','(1) <b>{4, 8}</b><br>(2) <b>{x | x는 10의 약수}</b>'),
-qa('2.','U = {x | x는 10 이하의 자연수}, A = {2, 4, 6, 8, 10}, B = {1, 2, 5, 10}<br>(1) A∩B (2) A∪B (3) A−B (4) B−A (5) Aᶜ (6) Bᶜ (7) Aᶜ∩Bᶜ (8) 벤다이어그램',
- `(1) {2, 10} (2) {1, 2, 4, 5, 6, 8, 10}<br>(3) {4, 6, 8} (4) {1, 5}<br>(5) {1, 3, 5, 7, 9} (6) {3, 4, 6, 7, 8, 9}<br>(7) <b>{3, 7, 9}</b><svg class="venn" viewBox="0 0 280 150"><rect x="2" y="2" width="276" height="146" rx="12" fill="none" stroke="#98989f"/><circle cx="105" cy="75" r="55" fill="none" stroke="#4da3ff"/><circle cx="170" cy="75" r="55" fill="none" stroke="#30d158"/><g fill="#f5f5f7" font-size="14" text-anchor="middle"><text x="75" y="60">4</text><text x="75" y="80">6</text><text x="75" y="100">8</text><text x="138" y="70">2</text><text x="138" y="95">10</text><text x="200" y="70">1</text><text x="200" y="95">5</text><text x="250" y="140">3 7 9</text></g><g fill="#98989f" font-size="13"><text x="60" y="30">A</text><text x="205" y="30">B</text><text x="10" y="18">U</text></g></svg><div class="warn">선생님 답지 2번은 숫자가 다른 버전(U = 1~8)이라 문제지랑 안 맞음. 이건 문제지 기준으로 다시 푼 답</div>`),
-qa('3.','(1) n(A) = 10, n(B) = 6, n(A∩B) = 3일 때 n(A∪B)<br>(2) n(A) = 12, n(B) = 8, n(A∪B) = 16일 때 n(A∩B)','(1) 10 + 6 − 3 = <b>13</b><br>(2) 16 = 12 + 8 − n(A∩B) → <b>4</b>'),
-qa('4.','U = {1, 2, 3, 4, 5, 13}<br>(1) \'x는 소수이다\'의 진리집합 (2) \'x < 4\'의 부정과 진리집합','(1) <b>{2, 3, 5, 13}</b><br>(2) 부정 : x ≥ 4 → <b>{4, 5, 13}</b>'),
-qa('5.','\'모든 자연수 x에 대하여 x ≥ 5이다\'의 부정과 참 거짓','(1) 부정 : <b>어떤 자연수 x에 대하여 x < 5이다</b><br>(2) <b>참</b> — x = 1이면 1 < 5를 만족하는 자연수가 존재하므로'),
-qa('6.','\'x < 9이면 x < 6이다\'의 대우와 참 거짓','(1) 대우 : <b>x ≥ 6이면 x ≥ 9이다</b><br>(2) <b>거짓</b> — x = 7은 7 ≥ 6이지만 7 < 9라서 반례. 원래 명제도 x = 7이 반례라 같이 거짓 (명제와 대우는 참/거짓 같음)')
+qa('1.','(1) {x | x는 10보다 작은 4의 배수} 원소나열 (2) {1,2,5,10} 조건제시','(2) 이 숫자들 공통점? 10을 나누어떨어지게 함','(1) 10 "보다 작은" → 10 미포함 → <b>{4, 8}</b><br>(2) <b>{x | x는 10의 약수}</b>'),
+qa('2.','U = {x | x는 10 이하 자연수}, A = {2,4,6,8,10}, B = {1,2,5,10}<br>A∩B, A∪B, A−B, B−A, Aᶜ, Bᶜ, Aᶜ∩Bᶜ, 벤다이어그램','벤다이어그램부터 채우면 나머지는 보고 읽기만 하면 됨','겹치는 것 {2,10} → 가운데<br>A에만 {4,6,8}, B에만 {1,5}, 바깥 {3,7,9}'+V2+'A∩B = {2,10}, A∪B = {1,2,4,5,6,8,10}<br>A−B = {4,6,8}, B−A = {1,5}<br>Aᶜ = {1,3,5,7,9}, Bᶜ = {3,4,6,7,8,9}<br>Aᶜ∩Bᶜ = <b>{3,7,9}</b><div class="warn">선생님 답지 2번은 숫자가 다른 버전(U = 1~8)이라 문제지랑 안 맞음. 이건 문제지 기준 풀이</div>'),
+qa('3.','(1) n(A)=10, n(B)=6, n(A∩B)=3 → n(A∪B) (2) n(A)=12, n(B)=8, n(A∪B)=16 → n(A∩B)','같은 공식 하나로 둘 다 풀림','(1) 10 + 6 − 3 = <b>13</b><br>(2) 16 = 12 + 8 − n(A∩B) → 20 − 16 = <b>4</b>'),
+qa('4.','U = {1,2,3,4,5,13}<br>(1) \'x는 소수\' 진리집합 (2) \'x<4\' 부정과 진리집합','진리집합은 U 안에서만 찾기','(1) 1은 소수 아님, 13은 소수 → <b>{2, 3, 5, 13}</b><br>(2) 부정 x ≥ 4 → <b>{4, 5, 13}</b>'),
+qa('5.','\'모든 자연수 x에 대하여 x ≥ 5\' 의 부정과 참거짓','모든 ↔ 어떤, ≥ ↔ <','부정 : <b>어떤 자연수 x에 대하여 x < 5</b><br>x = 1이면 성립 → <b>참</b><br>(원래 명제는 x=1이 반례라 거짓. 명제랑 부정은 참거짓이 반대)'),
+qa('6.','\'x < 9 이면 x < 6\' 의 대우와 참거짓','대우 만들고, 대우에서 반례 찾기','대우 : <b>x ≥ 6 이면 x ≥ 9</b><br>x = 7 → 7 ≥ 6 인데 7 ≥ 9 아님 → 반례 → <b>거짓</b><br>원래 명제도 x=7 반례 → 같이 거짓 (대우랑 참거짓 같음)')
 ].join('');
+document.addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b)return;const c=b.closest('.card'),box=c.querySelector(b.dataset.r==='h'?'[data-h]':'[data-a]');box.hidden=!box.hidden});
 
-$('#x').innerHTML=card(`<ul>
-<li>n({0}) = 1, n(∅) = 0. 중괄호 안 개수만 셈</li>
-<li>∈ 는 원소, ⊂ 는 집합. {1, 3} 앞엔 무조건 ⊂ / ⊄</li>
-<li>1은 소수 아님 → 10 이하 소수는 {2, 3, 5, 7}</li>
-<li>'어떤' 명제는 하나만 되면 참, '모든' 명제는 하나만 안 돼도 거짓</li>
-<li>대우는 순서 바꾸고 둘 다 부정. ~p의 부정은 p</li>
-<li>필요·충분 헷갈리면 진리집합 그려서 작은 쪽 = 충분</li>
-<li>공집합 ∅는 집합이고, 모든 집합과 서로소</li></ul>`);
-
-let tab='c';
-const sync=()=>{const s=$('#'+tab),a=s.querySelectorAll('.ans'),o=s.querySelectorAll('.ans:not(.hide)').length;
-  $('#bar').hidden=tab==='c'||tab==='x';$('#cnt').textContent=`답 확인 ${o} / ${a.length}`;$('#all').textContent=o===a.length?'답 다 가리기':'답 다 보기'};
-$('#tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;tab=b.dataset.t;
-  document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));
-  ['c','m','s','x'].forEach(id=>$('#'+id).hidden=id!==tab);sync();scrollTo({top:0})};
-document.addEventListener('click',e=>{const a=e.target.closest('.ans');if(a){a.classList.toggle('hide');sync()}});
-$('#all').onclick=()=>{const s=$('#'+tab),a=[...s.querySelectorAll('.ans')],show=a.some(x=>x.classList.contains('hide'));a.forEach(x=>x.classList.toggle('hide',!show));sync()};
+$('#tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+ document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));
+ ['c','p','m','s'].forEach(id=>$('#'+id).hidden=id!==b.dataset.t);scrollTo({top:0})};
 $('#back').onclick=()=>{(window.top||window).location.href='./'};
-sync();
 </script>
 </body>
 </html>
