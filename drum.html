@@ -1134,8 +1134,8 @@ tog("loop",v=>loopOn=v);tog("snd",v=>sndOn=v);tog("met",v=>metOn=v);
 
 // ── 그리기
 const cv=$("cv"),g=cv.getContext("2d");let W=0,H=0;
-// 저사양 모드: 해상도 1배, 30fps, 파티클·그림자 빛번짐·유리 블러 끔, 배경 악보 한 줄만
-let LOW=false,__lf=0;try{LOW=localStorage.getItem("drumLow")==="1"}catch(_){}
+// 저사양 모드: 보이는 건 최대한 그대로 두고 무거운 것만 줄임 (해상도 최대 2배, 그림자 빛번짐·유리 블러 끔, 파티클 절반)
+let LOW=false;const LDPR=()=>Math.min(2,window.devicePixelRatio||1);try{LOW=localStorage.getItem("drumLow")==="1"}catch(_){}
 function applyLow(){document.body.classList.toggle("low",LOW);
   if(LOW)Object.defineProperty(g,"shadowBlur",{configurable:true,get(){return 0},set(){}});else delete g.shadowBlur}
 $("lowBtn").setAttribute("aria-pressed",LOW);applyLow();
@@ -1162,14 +1162,14 @@ const ZY=y=>(1/(y*R-VY)-1/DH)/ZS;
 const CURL=[];for(let k=0;k<=40;k++){const t=k/40,a=t*3.4*Math.PI,r=.03+.19*t;CURL.push([.5+r*Math.cos(a),.5+r*Math.sin(a)])}
 {const[eu,ev]=CURL[CURL.length-1];for(let k=1;k<=14;k++){const t=k/14;CURL.push([eu+(.05-eu)*t,ev+(1-ev)*t+.12*Math.sin(Math.PI*t)])}}
 function mkbg(){bgc.width=Math.max(2,W|0);bgc.height=Math.max(2,H|0);const b=bgc.getContext("2d");b.fillStyle="#000";b.fillRect(0,0,W,H)}
-function fit(){const r=cv.getBoundingClientRect(),d=LOW?1:(window.devicePixelRatio||1);W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0);mkbg()}
+function fit(){const r=cv.getBoundingClientRect(),d=LOW?LDPR():(window.devicePixelRatio||1);W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0);mkbg()}
 window.addEventListener("resize",fit);fit();try{new ResizeObserver(fit).observe($("lanes"))}catch(e){}
 const parts=[];const glow={},noMotion=matchMedia('(prefers-reduced-motion:reduce)').matches;const pads={};LANES.forEach(l=>pads[l]=$("p-"+l));
 function flash(c){
   const el=pads[c==="O"?"H":c];glow[c==="K"?"K":laneOf(c)]=performance.now();
   heat=Math.min(1,heat+.07);
-  if(c==="K"&&!noMotion&&!LOW){const t=performance.now();for(let i=0;i<14;i++)parts.push({li:0,e:i%2?1:-1,t,k:1,cym:false,w:i%4===0,sz:3+Math.random()*4,vx:(i%2?1:-1)*(-20-Math.random()*140),vy:-(60+Math.random()*200)})}
-  if(c!=="K"&&!noMotion&&!LOW){const li=laneOf(c),cym=c==="C"||c==="H"||c==="O"||c==="R",n=cym?9:7,t=performance.now();
+  if(c==="K"&&!noMotion){const t=performance.now();for(let i=0;i<(LOW?7:14);i++)parts.push({li:0,e:i%2?1:-1,t,k:1,cym:false,w:i%4===0,sz:3+Math.random()*4,vx:(i%2?1:-1)*(-20-Math.random()*140),vy:-(60+Math.random()*200)})}
+  if(c!=="K"&&!noMotion){const li=laneOf(c),cym=c==="C"||c==="H"||c==="O"||c==="R",n=LOW?(cym?4:3):(cym?9:7),t=performance.now();
     for(let i=0;i<n;i++)parts.push({li,t,cym,w:i%2===0,sz:3.5+Math.random()*4.5,vx:(Math.random()-.5)*(cym?220:160),vy:-(150+Math.random()*(cym?260:200))})}
   if(c==="O"||c==="H")$("hatTxt").textContent=c==="O"?"오픈":"하이햇";
   el.classList.remove("hit");void el.getBoundingClientRect();el.classList.add("hit");
@@ -1490,7 +1490,6 @@ function hitInput(target){
 }
 let lastBar=-1,lastSec=-1,lastBeat=-1,lastCount="";
 function frame(){
-  if(LOW){const t=performance.now();if(t-__lf<30){requestAnimationFrame(frame);return}__lf=t}
   if(texDirty&&IMG.prism&&IMG.cym&&IMG.smash&&IMG.gr&&IMG.gy&&IMG.gb&&IMG.gg){rebuildGT();texDirty=false}
   if(counting){const u=Math.min(1,(performance.now()-rwT0)/RW_MS),e=1-Math.pow(1-u,3);pos=rwFrom+(rwTo-rwFrom)*e}
   let p=cur();
@@ -1516,7 +1515,7 @@ function frame(){
     }
   }
   VY=VY0;KK=KK0;DH=DH0;ZS=ZS0;
-  const dpr=LOW?1:(window.devicePixelRatio||1),tY0=VY+1/(1/DH+ZMAX*ZS),hv=VH-tY0+16,port=H>W*1.15,BM=port?58:56,s=port?Math.min(W/VW*1.08,H*.62/hv):Math.min(W*.56/VW,(H-BM-210)/(hv-105)),ox=(W-VW*s)/2,oy=H-BM-(VH+16)*s+105*s;__TT=oy+tY0*s;__TL=ox+(CX-(HY-VY)*KK*1.12)*s;
+  const dpr=LOW?LDPR():(window.devicePixelRatio||1),tY0=VY+1/(1/DH+ZMAX*ZS),hv=VH-tY0+16,port=H>W*1.15,BM=port?58:56,s=port?Math.min(W/VW*1.08,H*.62/hv):Math.min(W*.56/VW,(H-BM-210)/(hv-105)),ox=(W-VW*s)/2,oy=H-BM-(VH+16)*s+105*s;__TT=oy+tY0*s;__TL=ox+(CX-(HY-VY)*KK*1.12)*s;
   g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);
   const hasV=au&&au.videoWidth;
   g.fillStyle="#000";g.fillRect(0,0,W,H);
@@ -1890,7 +1889,7 @@ function quantize(scope){const st=step();let b1=cb,b2=cb;
 function toast(t){const e=$("rtoast");e.textContent=t;e.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove("on"),1600)}
 // ── 그리기: 위에서 내려다본 하이웨이. 젬·패드는 게임이랑 같은 텍스처
 const rc=$("roll"),rg=rc.getContext("2d");let chipR=[];
-function rollFit(){const r=$("rwrap").getBoundingClientRect(),d=LOW?1:(window.devicePixelRatio||1);rollW=r.width;rollH=r.height;rc.width=Math.max(1,rollW*d);rc.height=Math.max(1,rollH*d);rg.setTransform(d,0,0,d,0,0)}
+function rollFit(){const r=$("rwrap").getBoundingClientRect(),d=LOW?LDPR():(window.devicePixelRatio||1);rollW=r.width;rollH=r.height;rc.width=Math.max(1,rollW*d);rc.height=Math.max(1,rollH*d);rg.setTransform(d,0,0,d,0,0)}
 if(window.ResizeObserver)new ResizeObserver(()=>{if(!$("chartEd").hidden)rollFit()}).observe($("rwrap"));
 const geo=()=>{const RW=Math.min(60,Math.max(42,rollW*.07)),HH=116,lw0=(rollW-RW-16)/4.5,lw=Math.min(76,lw0),KW=Math.max(26,Math.min(40,lw*.5)),tot=RW+KW+lw*4,ox=Math.max(6,(rollW-tot)/2);
   return{RW,HH,lw,KW,ox,kx:ox+RW,lx:ox+RW+KW,rx:ox+RW+KW+lw*4,base:rollH-HH}};
@@ -2180,7 +2179,7 @@ window.addEventListener("blur",()=>{heldLanes.fill(false);heldKick=false});
 cv.addEventListener("pointerdown",e=>{
   if(playMode!=="play"||!$("chartEd").hidden)return;
   const r=cv.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top;
-  const dpr=LOW?1:(window.devicePixelRatio||1),tY0=VY0+1/(1/DH0+ZMAX*ZS0),hv=VH-tY0+16,port=H>W*1.15,BM=port?58:56,s=port?Math.min(W/VW*1.08,H*.62/hv):Math.min(W*.56/VW,(H-BM-210)/(hv-105)),ox=(W-VW*s)/2,oy=H-BM-(VH+16)*s+105*s;
+  const dpr=LOW?LDPR():(window.devicePixelRatio||1),tY0=VY0+1/(1/DH0+ZMAX*ZS0),hv=VH-tY0+16,port=H>W*1.15,BM=port?58:56,s=port?Math.min(W/VW*1.08,H*.62/hv):Math.min(W*.56/VW,(H-BM-210)/(hv-105)),ox=(W-VW*s)/2,oy=H-BM-(VH+16)*s+105*s;
   const vx=(px-ox)/s,vy=(py-oy)/s,hw=(HY-VY0)*KK0;
   if(vy>HY+32){hitInput("K");return}
   const li=Math.floor((vx-(CX-hw))/(hw/2));
@@ -2403,7 +2402,7 @@ const SMPSRC={"K": "data:audio/wav;base64,UklGRtRSAABXQVZFZm10IBAAAAABAAEARKwAAI
     // 줄 바뀔 때 뚝 끊기지 않게 위로 스르륵 올라가게
     const now=performance.now(),dt=Math.min(.1,(now-lastT)/1000);lastT=now;
     if(sp<0||Math.abs(si-sp)>2.5)sp=si;else sp+=(si-sp)*(1-Math.exp(-dt*9));if(Math.abs(si-sp)<.002)sp=si;
-    const dpr=LOW?1:Math.min(3,window.devicePixelRatio||1);
+    const dpr=LOW?LDPR():Math.min(3,window.devicePixelRatio||1);
     const getC=(sg,s2)=>{const k=segs.indexOf(sg)+"|"+s2.toFixed(4)+"|"+dpr;let c=cache.get(k);if(c){cache.delete(k);cache.set(k,c);return c}
       const cw=Math.max(1,Math.ceil(sw(sg)*s2*dpr)),ch=Math.max(1,Math.ceil(SD.h*s2*dpr)),mk=()=>{const v=document.createElement("canvas");v.width=cw;v.height=ch;return v};
       const wC=mk(),rC=mk(),wx=wC.getContext("2d");wx.imageSmoothingEnabled=true;wx.imageSmoothingQuality="high";wx.drawImage(IM[sg.s],sg.xa*F,0,sw(sg)*F,SD.h*F,0,0,cw,ch);
@@ -2425,7 +2424,7 @@ const SMPSRC={"K": "data:audio/wav;base64,UklGRtRSAABXQVZFZm10IBAAAAABAAEARKwAAI
     g.save();g.beginPath();g.rect(0,top-8,W,H);g.clip();
     const k0=Math.floor(sp);
     for(let k=k0-1;k<=k0+2;k++){const d=k-sp,dy=y0+d*lh;if(dy<top-8-lh||dy>bot+lh)continue;
-      if(LOW&&k!==si)continue;const al=d<0?pal(1+d*1.6)*.9:pal(1-d*(port?.5:.65));if(al>.01)draw(k,dy,k===si?Math.max(al,.85):al)}
+      const al=d<0?pal(1+d*1.6)*.9:pal(1-d*(port?.5:.65));if(al>.01)draw(k,dy,k===si?Math.max(al,.85):al)}
     // 위쪽 가장자리 부드럽게 (헤더 밑으로 사라질 때)
     const fg=g.createLinearGradient(0,top-8,0,top+22);fg.addColorStop(0,"rgba(0,0,0,1)");fg.addColorStop(1,"rgba(0,0,0,0)");g.fillStyle=fg;g.fillRect(0,top-8,W,30);
     // 마디 HUD 뒤는 악보를 살짝 가려서 숫자가 안 묻히게
