@@ -29,6 +29,7 @@ h1{margin:0;font-size:22px;font-weight:700;letter-spacing:-.02em;flex:1}
   box-shadow:inset 0 0 0 .6px rgba(255,255,255,.12)}
 .num{font-size:13px;color:var(--mut);font-weight:600}
 .ko{font-size:20px;font-weight:600;line-height:1.5}
+.pr{font-size:14px;color:var(--mut);line-height:1.5;margin-top:-6px}
 .en{font-size:19px;line-height:1.55;color:var(--acc);font-weight:500}
 .hidden-en{flex:1;display:grid;place-items:center;border:1.5px dashed var(--card2);border-radius:16px;color:var(--mut);font-size:14px;cursor:pointer;min-height:90px}
 .note{font-size:13px;color:var(--mut);background:rgba(255,255,255,.05);border-radius:10px;padding:8px 10px}
@@ -61,8 +62,9 @@ textarea:focus{box-shadow:inset 0 0 0 2px var(--acc)}
 .li{background:var(--card);border-radius:16px;padding:14px 16px;cursor:pointer}
 .li .ko{font-size:15px}
 .li .en{font-size:15px;margin-top:4px}
-.li.cov .en{filter:blur(7px);transition:filter .2s}
-.li.cov.show .en{filter:none}
+.li .pr{margin-top:2px;font-size:13px}
+.li.cov .en,.li.cov .pr{filter:blur(7px);transition:filter .2s}
+.li.cov.show .en,.li.cov.show .pr{filter:none}
 .tog{all:unset;cursor:pointer;align-self:flex-end;font-size:13px;color:var(--acc);font-weight:600}
 .sub{font-size:13px;color:var(--mut);text-align:center}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -88,22 +90,22 @@ textarea:focus{box-shadow:inset 0 0 0 2px var(--acc)}
 /* 문장: en이 정답. alt는 쓰기 모드에서 같이 정답으로 인정하는 표현 */
 const S=[
  {ko:"생각해보니까, 우리가 처음 만났던 날이 오늘처럼 비오는 날이었어.",
-  en:"Come to think of it, the day we first met was a rainy day like today.",alt:[]},
+  en:"Come to think of it, the day we first met was a rainy day like today.",pr:"컴 투 띵커빗, 더 데이 위 퍼스트 멧 워즈 어 레이니 데이 라익 투데이",alt:[]},
  {ko:"그는 다른 사람들이 생각조차 해보지 않았던 특이한 방식으로 문제를 해결하려 했다.",
-  en:"He tried to solve the problem in an odd way that no one else had even thought of.",
+  en:"He tried to solve the problem in an odd way that no one else had even thought of.",pr:"히 트라이드 투 쌀브 더 프라블럼 이너나드 웨이 댓 노 원 엘스 해드 이븐 쏘러브",
   alt:["He tried to solve the problem in an unusual way that no one else had even thought of."],
   note:"<b>thought of</b> — 끝에 of 빠지면 안 됨 (think of a way)"},
  {ko:"공부할 때 나의 선호는 방해받지 않는 조용한 환경이다.",
-  en:"My preference when studying is a quiet environment without distractions.",alt:[]},
+  en:"My preference when studying is a quiet environment without distractions.",pr:"마이 프레퍼런스 웬 스터디잉 이즈 어 콰이엇 인바이런먼트 위다웃 디스트랙션스",alt:[]},
  {ko:"나는 그가 시간 맞춰 올지 안 올지 모르겠다.",
-  en:"I don't know whether or not he will come on time.",
+  en:"I don't know whether or not he will come on time.",pr:"아이 돈 노 웨더 오어 낫 히 윌 컴 온 타임",
   alt:["I don't know whether he will come on time or not.","I do not know whether or not he will come on time."],
   note:"<b>on time</b> = 정시에 / in time = 늦지 않게. whether or not 뒤에 쉼표 X"},
  {ko:"새로운 음식을 시도하는 것은 우리가 입맛을 넓힐 수 있게 해준다.",
-  en:"Trying new food enables us to expand our tastes.",
+  en:"Trying new food enables us to expand our tastes.",pr:"트라잉 뉴 푸드 이네이블즈 어스 투 익스팬드 아워 테이스츠",
   alt:["Trying new foods enables us to expand our tastes."]},
  {ko:"그녀는 향신료에 대한 상당한 내성이 있어서 어떤 음식에도 후추를 넣는다.",
-  en:"Since she has a good tolerance for spices, she adds pepper to any food.",
+  en:"Since she has a good tolerance for spices, she adds pepper to any food.",pr:"씬스 쉬 해즈 어 굿 탈러런스 포 스파이시즈, 쉬 애즈 페퍼 투 애니 푸드",
   alt:["Since she has a high tolerance for spices, she adds pepper to any food."],
   note:"<b>pepper</b> = 후추 / peppers = 고추. Since절 끝에 쉼표"}
 ];
@@ -124,6 +126,7 @@ function chrome(){
 }
 function go(d){st.i=(st.i+d+S.length)%S.length;save();render()}
 function mark(k,v){st.done=st.done.filter(x=>x!==k);if(v)st.done.push(k);save()}
+const prl=s=>`<div class="pr">${esc(s.pr)}</div>`;
 const navRow=()=>`<div class="row"><button class="btn" id="pv">이전</button><button class="btn" id="nx">다음</button></div>`;
 const bindNav=()=>{$('#pv').onclick=()=>go(-1);$('#nx').onclick=()=>go(1)};
 
@@ -133,7 +136,7 @@ function card(){
    <div class="hidden-en" id="rv">눌러서 영어 보기</div></div>
    <div class="row" style="margin-top:12px"><button class="btn" id="again">다시 볼래</button><button class="btn ok" id="got">외웠음</button></div>
    <div style="height:10px"></div>${navRow()}`;
-  $('#rv').onclick=function(){this.outerHTML=`<div class="en">${esc(s.en)}</div>`+(s.note?`<div class="note">${s.note}</div>`:'')};
+  $('#rv').onclick=function(){this.outerHTML=`<div class="en">${esc(s.en)}</div>`+prl(s)+(s.note?`<div class="note">${s.note}</div>`:'')};
   $('#got').onclick=()=>{mark(st.i,1);go(1)};
   $('#again').onclick=()=>{mark(st.i,0);go(1)};
   bindNav();
@@ -155,7 +158,7 @@ function order(){
   const check=()=>{
     const ok=built.map(p=>p.w).join(' ')===s.en;
     $('#bd').className='build '+(ok?'good':'bad');
-    if(ok){mark(st.i,1);chrome()}
+    if(ok){mark(st.i,1);chrome();if(!document.querySelector('#bd + .pr'))$('#bd').insertAdjacentHTML('afterend',prl(s))}
   };
   $('#rs').onclick=()=>{built=[];draw()};
   $('#ck').onclick=check;
@@ -182,18 +185,18 @@ function type(){
   $('#ck').onclick=()=>{
     const u=norm(ta.value);if(!u)return;
     const cands=[s.en,...s.alt],hit=cands.find(c=>norm(c)===u);
-    if(hit){mark(st.i,1);chrome();$('#out').innerHTML=`<div class="verdict g">정답</div><div class="en" style="margin-top:6px">${esc(s.en)}</div>`+(s.note?`<div class="note" style="margin-top:8px">${s.note}</div>`:'');return}
+    if(hit){mark(st.i,1);chrome();$('#out').innerHTML=`<div class="verdict g">정답</div><div class="en" style="margin-top:6px">${esc(s.en)}</div>${prl(s)}`+(s.note?`<div class="note" style="margin-top:8px">${s.note}</div>`:'');return}
     const parts=diff(words(u),words(norm(s.en)));
     $('#out').innerHTML=`<div class="verdict x">아깝 다시</div>
      <div class="res" style="margin-top:6px">${parts.map(([t,w])=>`<span class="w ${t}">${esc(w)}</span>`).join(' ')}</div>
      <div class="sub" style="text-align:left;margin-top:6px">초록 맞음 · 빨강 빼야 함 · 노랑 빠짐</div>
-     <div class="en" style="margin-top:8px">${esc(s.en)}</div>`+(s.note?`<div class="note" style="margin-top:8px">${s.note}</div>`:'');
+     <div class="en" style="margin-top:8px">${esc(s.en)}</div><div style="height:6px"></div>${prl(s)}`+(s.note?`<div class="note" style="margin-top:8px">${s.note}</div>`:'');
   };
   bindNav();
 }
 function list(){
   view.innerHTML=`<div class="list"><button class="tog" id="tg">${st.cov?'영어 다 보기':'영어 가리기'}</button>
-   ${S.map((s,k)=>`<div class="li ${st.cov?'cov':''}"><div class="num">${k+1}${st.done.includes(k)?' · 외움':''}</div><div class="ko">${esc(s.ko)}</div><div class="en">${esc(s.en)}</div></div>`).join('')}
+   ${S.map((s,k)=>`<div class="li ${st.cov?'cov':''}"><div class="num">${k+1}${st.done.includes(k)?' · 외움':''}</div><div class="ko">${esc(s.ko)}</div><div class="en">${esc(s.en)}</div>${prl(s)}</div>`).join('')}
    <button class="btn" id="reset" style="margin-top:6px">외움 기록 초기화</button></div>`;
   $('#tg').onclick=()=>{st.cov=!st.cov;save();render()};
   view.querySelectorAll('.li').forEach(l=>l.onclick=()=>l.classList.toggle('show'));
