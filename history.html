@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>일제강점기 막장 드라마</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 친구가 시험 전날 썰 풀어주는 말투, 웃기지만 사실은 정확하게
+   IDEA: 형광펜 그은 공부 노트 + 드라마 회차표
+   PICTURE: 1910~1945 통치 방식이 색 블록 4개로 이어지는 큰 연표
+   COLOUR and TYPE: 흰 종이, 먹색 글씨, 도장 빨강, 형광 노랑 / Black Han Sans + Noto Sans KR
+   LAYOUT: 연표 → 회차 링크 → 회차별 카드 → 요약표 */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121212);--ink:light-dark(#141414,#ececec);--sub:light-dark(#5a5a5a,#a8a8a8);--red:light-dark(#d62828,#ff5c5c);--hl:light-dark(#ffe94d,#6b5d00);--line:light-dark(#e4e4e4,#2e2e2e);--card:light-dark(#f6f6f4,#1c1c1c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.75 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Black Han Sans","Noto Sans KR",sans-serif;font-weight:400;line-height:1.1;text-wrap:balance;margin:0}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}.wrap{max-width:860px;margin:0 auto}
+mark{background:linear-gradient(transparent 45%,var(--hl) 45%);color:inherit;padding:0 2px;cursor:default}
+html{scroll-padding-top:72px}.scroll{overflow-x:auto}.scroll a{flex:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{border-bottom:6px solid var(--ink)}
+.home{display:inline-flex;align-items:center;min-height:44px;margin-bottom:12px;color:var(--sub);text-decoration:none;font-weight:700;font-size:15px}
+.top h1{font-size:clamp(36px,6vw,52px)}
+.top p{color:var(--sub);margin:10px 0 28px;max-width:60ch}
+.tl{display:grid;grid-template-columns:minmax(0,10fr) minmax(0,1fr) minmax(0,10fr) minmax(0,16fr);gap:4px;min-height:200px}
+.tl div{padding:16px 14px;color:#fff;display:flex;flex-direction:column;justify-content:flex-end}
+.tl b{font-family:"Black Han Sans",sans-serif;font-weight:400;font-size:clamp(20px,3vw,30px);line-height:1.1}
+.tl small{font-size:14px;opacity:.9}
+.tl .a{background:#3a3a3a}.tl .m{background:var(--red);writing-mode:vertical-rl;justify-content:center;align-items:center;padding:8px 0;font-weight:700;font-size:14px}
+.tl .b{background:#2f6f5e}.tl .c{background:#1b1b1b}
+@media(max-width:600px){.tl{grid-template-columns:1fr;min-height:0}.tl .m{writing-mode:horizontal-tb;padding:8px}}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:20px}
+button{font:700 16px "Noto Sans KR",sans-serif;min-height:44px;padding:0 18px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+button:focus-visible,a:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.hint{font-size:14px;color:var(--sub)}
+body.quiz mark{background:var(--ink);color:transparent;border-radius:3px;cursor:pointer}
+body.quiz mark.show{background:linear-gradient(transparent 45%,var(--hl) 45%);color:inherit}
+</style>
+<header class="band top"><div class="wrap">
+<a class="home" href="./">← 앱 고르기</a>
+<h1>일제강점기 막장 드라마</h1>
+<p>읽기만 해도 머리에 들어가는 시험용 정주행판이고 형광펜 친 단어는 무조건 외워야 됨</p>
+<div class="tl" role="img" aria-label="1910년대 무단통치, 1919 3.1운동, 1920년대 문화통치, 1930~40년대 민족말살통치">
+<div class="a"><small>1910년대</small><b>무단통치</b><small>헌병경찰통치</small></div>
+<div class="m">1919 3.1운동</div>
+<div class="b"><small>1920년대</small><b>문화통치</b><small>민족분열통치</small></div>
+<div class="c"><small>1930~40년대</small><b>민족말살통치</b><small>황국신민화정책</small></div>
+</div>
+<div class="tools"><button id="q" aria-pressed="false">가리기 모드</button><span class="hint">켜면 형광펜 단어가 가려지고 누르면 하나씩 보임</span></div>
+</div></header>
+
+<style>
+nav{position:static;background:var(--bg);border-bottom:1px solid var(--line);z-index:5}
+@media(min-width:900px){nav{position:sticky;top:0}}
+nav .scroll{display:flex;gap:6px;padding:10px max(5vw,16px);max-width:calc(860px + 10vw);margin:0 auto}
+nav a{color:var(--ink);text-decoration:none;font-size:14px;font-weight:700;padding:8px 12px;border:1px solid var(--line);white-space:nowrap}
+nav a:hover{border-color:var(--ink)}
+</style>
+<nav aria-label="회차"><div class="scroll" id="nav"></div></nav>
+
+<style>
+.ep{border-bottom:1px solid var(--line)}
+.ep h2{font-size:clamp(28px,4vw,38px);margin-bottom:6px}
+.ep .no{color:var(--red);font-weight:700;font-size:14px}
+.ep p{margin:10px 0}
+.ep ul,.ep ol{padding-inline-start:1.3em;margin:10px 0}.ep li{margin:4px 0}
+.say{background:var(--card);padding:14px 18px;margin:14px 0}
+.say p{margin:4px 0}.say b{display:inline-block;min-width:4.5em}
+.trap{border:2px solid var(--red);padding:12px 16px;margin:14px 0}
+.trap strong{color:var(--red)}
+.vs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px;margin:14px 0}
+.vs div{background:var(--card);padding:14px 16px}
+.vs h3{margin:0 0 6px;font-size:16px}
+.serious{color:var(--sub);font-size:15px}
+</style>
+<main id="eps"></main>
+
+<style>
+.sum h2{font-size:clamp(28px,4vw,38px);margin-bottom:16px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{border-bottom:2px solid var(--ink)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;font-weight:700}.stack td:empty{display:none}}
+</style>
+<section class="band sum" id="summary"><div class="wrap">
+<h2>시험 직전 1분 요약</h2>
+<table class="stack">
+<thead><tr><th>시기</th><th>통치 방식</th><th>경제·정책</th><th>독립운동</th></tr></thead>
+<tbody>
+<tr><td>1910년대</td><td>무단통치 (헌병경찰)</td><td>토지조사사업 (신고제), 회사령 (허가제)</td><td>독립의군부, 대한광복회, 신흥무관학교</td></tr>
+<tr><td>1919</td><td>3.1운동</td><td>민족자결주의, 2.8 독립선언</td><td>대한민국 임시정부 (상하이)</td></tr>
+<tr><td>1920년대</td><td>문화통치 (민족분열)</td><td>치안유지법 (1925)</td><td>봉오동·청산리 (1920), 국민대표회의 (1923), 신간회 (1927~1931)</td></tr>
+<tr><td>1930~40년대</td><td>민족말살통치</td><td>병참기지화, 창씨개명, 신사참배</td><td>한인애국단 (김구), 조선혁명군·한국독립군</td></tr>
+</tbody></table>
+</div></section>
+
+<script>
+{
+const E=[
+["prologue","프롤로그","한국사 족보 30초 컷",`
+<p>구석기 신석기 청동기 철기 순서로 레벨업함. 청동기 때 <mark>고조선</mark>이 생기고 철기 들어오면서 <mark>부여 고구려 옥저 동예 삼한</mark>(마한 변한 진한)이 우르르 생김</p>
+<p>그다음은 삼국+가야 → 통일신라+발해 → 후삼국 → 고려 → 조선 → 개항기 → 대한제국 → <mark>일제강점기</mark> → 대한민국 순서</p>
+<div class="vs"><div><h3>옆나라 짝꿍</h3>삼국+가야 ↔ 위진남북조<br>통일신라+발해 ↔ 당<br>고려 전기 ↔ 송 / 후기 ↔ 원<br>조선 전기 ↔ 명 / 후기 ↔ 청</div>
+<div><h3>조선 나누는 기준</h3><mark>양난</mark>(임진왜란, 병자호란) 전이면 전기고 후면 후기</div></div>
+<div class="trap"><strong>함정</strong> 일제강점기는 <mark>1910~1945</mark>년이라 1차 세계대전(1914)보다 먼저 시작함. "1차대전 → 일제강점기" 순서로 외우면 틀림</div>`],
+["ep1","1화","사인도 안 한 계약서",`
+<p>1905년에 일본이 서류를 들고 와서 "외교권은 저희가 관리해드릴게요 ㅎㅎ" 함. 이게 <mark>을사늑약</mark>이고 <mark>외교권을 뺏기면서</mark> 감시 기관인 <mark>통감부</mark>가 생김 (초대 통감 <mark>이토 히로부미</mark>)</p>
+<p>근데 이 계약서는 완전 사기였음. <b>부당성 3가지</b>는 시험에 나옴</p>
+<ol><li><mark>강제 체결</mark>: 군대 끌고 와서 협박함. 합의 같은 건 없었음</li>
+<li><mark>절차상 하자</mark>: 위임, 조인, 비준 절차가 다 엉망이고 특히 <mark>고종의 비준(친필 서명)</mark>이 없음</li>
+<li><mark>조약문에 제목이 없음</mark>: 공식 명칭도 없이 바로 본문부터 시작함</li></ol>
+<p>제목도 없고 사장님 사인도 없는 계약서임. 이게 계약이면 내 낙서도 법임</p>
+<p>1910년에는 아예 나라를 통째로 먹음. 조약문에 "한국에 대한 <mark>모든 통치권을 완전히</mark> 일본에 양도한다"고 적어 놨음. 이게 <mark>한일병합조약 = 한일병탄 = 경술국치</mark>고 여기도 <mark>순종의 비준이 없음</mark></p>
+<p>그래서 우리는 두 조약이 <mark>불법이고 무효</mark>니까 <mark>사과하고 배상하라</mark>고 요구하는 거임</p>`],
+["ep2","2화","헌병 아저씨의 공포정치",`
+<p>1910년대 통치 방식은 <mark>무단통치 = 헌병경찰통치</mark>. 군인인 헌병이 경찰 일까지 했고 교사도 칼 차고 수업함. 수학 문제 틀리면 어떻게 되는지 생각하기도 싫음</p>
+<p>돈도 털기 시작했는데 대표 정책이 <mark>토지조사사업</mark>임. 원칙은 <mark>신고제</mark>라서 "기한 안에 땅 신고 안 하면 님 땅 아님"이었음. 절차를 일부러 복잡하게 만들어서 신고 못 한 땅은 총독부가 꿀꺽함</p>
+<div class="vs"><div><h3>지주</h3><mark>소유권 인정 O</mark><br>"오 일본 괜찮은데?" → <mark>친일</mark>로 감</div>
+<div><h3>소작농</h3>대대로 농사짓던 <mark>경작권 인정 X</mark><br>언제든 쫓겨날 수 있음 → <mark>반일</mark>로 감</div></div>
+<p>"농민은 왜 반일이고 지주는 왜 친일임?" 같은 서술형이 나오면 위에 있는 두 줄 그대로 쓰면 됨</p>
+<p>회사를 차리려 해도 <mark>회사령</mark> 때문에 조선 총독 <mark>허가</mark>가 있어야 했음. 이게 <mark>허가제</mark> 원칙. "치킨집 차리고 싶은데요" "총독님 허락 받아오셈"</p>`],
+["ep3","3화","독립운동 언더그라운드",`
+<p>나라 뺏겼다고 다들 가만있었던 거 아님</p>
+<ul><li>국내: <mark>비밀 결사</mark> 조직 → <mark>독립의군부, 대한광복회</mark></li>
+<li>국외(만주): <mark>신민회</mark>가 독립운동 기지를 세움 → <mark>신흥강습소 → 신흥무관학교</mark>. 독립군 사관학교라서 나중에 독립군 에이스들이 여기서 다 나옴</li></ul>`],
+["ep4","4화","1919년 3월 1일 만세 폭발",`
+<p><b>왜 하필 1919년이냐면</b></p>
+<ul><li>10년 동안 <mark>무단통치</mark>를 당해서 분노가 쌓일 대로 쌓였음</li>
+<li>1차대전이 끝나고 파리 강화 회의 무렵 미국 대통령 <mark>윌슨</mark>이 <mark>민족자결주의</mark>를 내세움. "각 민족이 자기 운명을 스스로 정한다"는 말에 다들 희망을 가짐</li>
+<li>일본 유학생들이 도쿄에서 먼저 <mark>2.8 독립 선언</mark>을 터뜨림</li>
+<li><mark>고종 황제가 돌아가셔서</mark> 장례식 보러 서울에 사람이 엄청 몰려 있었음</li></ul>
+<p>준비는 <mark>민족대표 33인</mark>이 했고 다 종교계 사람들이었음. 천도교 <mark>손병희</mark>, 불교 <mark>한용운</mark>, 기독교 <mark>이승훈</mark>. 독립선언문을 발표했고 방식은 비폭력 평화 노선이었음</p>
+<p>정작 거리에서 시위를 시작한 건 <mark>학생과 시민</mark>이고 장소는 <mark>탑골공원</mark>임. 대한독립 만세 소리가 터지자마자 전국 도시랑 농촌으로 퍼졌고 만주, 연해주, 미국까지 넘어감</p>
+<p>제일 적극적으로 참여한 사람들은 <mark>농민</mark>이었음. 토지조사사업으로 경작권을 날린 원한이 있었으니까 (2화 복선 회수). 처음엔 비폭력이었는데 탄압이 심해지면서 폭력적으로 바뀜</p>
+<p class="serious">일제는 무력으로 진압했고 <mark>화성 제암리</mark>에서는 주민들을 교회에 가두고 학살함. 여기는 웃을 부분 아니니까 진지하게 기억하기</p>
+<p><b>의의 4개</b></p>
+<ol><li><mark>대한민국 임시정부</mark> 수립</li><li>만주, 연해주에서 <mark>무장투쟁</mark> 활성화</li><li>민족주의 진영이 갈라지면서 <mark>실력양성운동</mark> 시작</li><li>일제도 깨달은 게 있어서 <mark>무단통치 → 문화통치</mark>로 바꿈</li></ol>
+<p>1948년 <mark>제헌헌법</mark>에 "3.1운동으로 대한민국을 건립하여..."라고 적혀 있음. 그만큼 우리나라의 뿌리라는 뜻</p>`],
+["ep5","5화","임시정부 합체 그리고 내분",`
+<p>3.1운동 끝나고 정부가 동시에 세 개나 생김. <mark>한성정부</mark>(서울), <mark>대한국민의회</mark>(연해주), <mark>상하이 임시정부</mark>. 단톡방 세 개 파놓은 것도 아니고 이게 뭐임</p>
+<p>그래서 셋을 합쳐 <mark>중국 상하이</mark>에 <mark>대한민국 임시정부</mark>를 세움. 상하이로 간 건 국제도시라서 <mark>외교 활동</mark>하기 좋았기 때문임</p>
+<p>임시의정원(입법), 법원(사법), 국무원(행정)으로 <mark>삼권분립</mark>을 했고 우리 역사 최초의 <mark>민주공화정</mark> 정부였음</p>
+<ul><li><mark>연통제</mark>: 국내 비밀 행정 조직이고 독립자금을 모으는 역할 / <mark>교통국</mark>: 통신 기관</li>
+<li>외교: <mark>파리 강화 회의</mark>에 독립 청원서를 내고 미국에 <mark>구미위원부</mark>를 설치함</li>
+<li>군무부를 만들어 군사 업무도 맡음</li></ul>
+<p>그런데 연통제랑 교통국이 일제한테 들켜서 무너짐. 게다가 이승만이 국제연맹더러 우리를 대신 다스려 달라는 <mark>위임통치론</mark>을 들고 나와서 다들 빡침. 결국 1923년에 <mark>국민대표회의</mark>를 열었는데 거의 단톡방 키배였음</p>
+<div class="say"><p><b>이승만</b> 외교로 해결해야 함. 국제연맹이 위임통치 해준대</p><p><b>신채호</b> 이승만 너는 나라를 팔아먹은 사람임. 다 필요 없음</p><p><b>이동휘</b> 임시정부 접고 무장투쟁 ㄱㄱ</p><p><b>안창호</b> 일단 실력부터 기릅시다</p><p><b>김구</b> 쓸데없는 싸움 그만하고 정부나 잘 이끕시다</p></div>
+<div class="vs"><div><h3>창조파</h3>임시정부를 <mark>해체</mark>하고 새로 만들자<br>무장투쟁파, 신채호 쪽</div><div><h3>개조파</h3>정부는 두고 <mark>조직만 고치자</mark><br>실력양성파, 안창호 쪽</div></div>
+<p>회의가 깨지고 사람들이 대거 빠져나가면서 임시정부는 <mark>침체</mark>에 빠짐. 이걸 살린 사람이 <mark>김구</mark>고 <mark>한인애국단</mark>을 만들었음. 단원은 <mark>이봉창, 윤봉길</mark></p>
+<div class="trap"><strong>함정</strong> <mark>의열단은 김원봉</mark>이 만든 단체라서 한인애국단(김구)이랑 다름. 둘이 헷갈리면 바로 감점</div>`],
+["ep6","6화","만주 독립군 무쌍",`
+<p><b>무장투쟁 근거지를 만주에 둔 이유 3가지</b></p>
+<ol><li>국경 바로 너머라서 국내로 들어가기 좋음</li><li>이미 무장 독립 단체들이 활동하고 있었음</li><li>만주랑 러시아에 <mark>동포가 백만 명</mark> 넘게 살고 있었음</li></ol>
+<div class="trap"><strong>함정</strong> 위 이유는 <mark>무장투쟁 기지</mark>를 만주에 둔 이유임. 임시정부는 만주가 아니라 상하이에 있었음</div>
+<p>1920년 <mark>봉오동 전투</mark>에서 <mark>홍범도</mark>의 <mark>대한독립군</mark> 등이 일본군을 박살냄. 같은 해 <mark>청산리 대첩</mark>에서는 <mark>김좌진</mark>의 <mark>북로군정서군</mark>이 홍범도 부대와 연합해서 또 박살냄. 일본군은 "아니 이게 무슨..." 상태였음</p>
+<p class="serious">일본은 이 패배에 보복한다고 <mark>간도참변</mark>(1920)을 일으켜 간도의 한국인들을 학살함</p>
+<p>독립군은 러시아의 자유시로 피했는데 거기서 내부 주도권 다툼에 러시아 사정까지 얽혀 큰 피해를 봄. 이게 <mark>자유시 참변</mark>(1921)이고 진짜 안 풀리는 시즌이었음</p>
+<p>그래도 다시 뭉쳐서 만주에 <mark>3부</mark>를 세움. <mark>참의부, 정의부, 신민부</mark></p>
+<p>그런데 1925년에 일제랑 만주 군벌이 <mark>미쓰야 협정</mark>을 맺음. 독립군을 잡아서 일본 측에 넘기는 협정이었고 진짜 양아치들임. 그래서 3부가 통합하면서 둘로 재편됨</p>
+<div class="vs"><div><h3>남만주</h3>국민부 → 조선혁명당 → <mark>조선혁명군</mark><br>대장 <mark>양세봉</mark></div><div><h3>북만주</h3>혁신의회 → 한국독립당 → <mark>한국독립군</mark><br>대장 <mark>지청천</mark></div></div>
+<p>외우는 팁은 남쪽 양세봉, 북쪽 지청천</p>`],
+["ep7","7화","문화통치라는 이름의 사기",`
+<p>3.1운동을 보고 일제도 "칼 들고 패는 건 안 먹히네" 하고 깨달음. 그래서 1920년대에는 <mark>문화통치 = 민족분열통치</mark>로 바꿈. 이름은 문화인데 진짜 목적은 한국인끼리 갈라지게 하는 거였음</p>
+<table class="stack"><thead><tr><th>약속</th><th>실제</th></tr></thead><tbody>
+<tr><td>문관도 총독이 될 수 있음</td><td>실제로 임명된 문관 총독은 <mark>0명</mark></td></tr>
+<tr><td>헌병경찰 대신 <mark>보통경찰</mark></td><td>경찰 수는 오히려 <mark>늘어남</mark></td></tr>
+<tr><td>신문 발행 허용 (동아일보, 조선일보)</td><td><mark>검열</mark>로 기사 삭제, 정간, 폐간</td></tr>
+<tr><td>도평의회 등으로 정치 참여 허용</td><td>선거권은 극소수만 받음</td></tr>
+<tr><td><mark>2차 조선교육령</mark>으로 똑같이 교육</td><td>학교는 늘었는데 한국인 취학률은 낮음</td></tr></tbody></table>
+<p>그리고 1925년에 결정적인 게 나옴. <mark>치안유지법</mark>은 천황제를 뒤엎거나 사유재산을 부정하는 단체를 만들거나 가입하면 처벌하는 법이었음. 원래 목적은 <mark>사회주의자 탄압</mark>이었는데 독립운동가까지 싹 잡아다 고문하는 데 쓴 악법임 (<mark>1928년 개정</mark> 때 사형까지 들어감)</p>`],
+["ep8","8화","좌우합작 신간회",`
+<div class="vs"><div><h3>민족주의 (우익)</h3>타협적: "독립은 무리니까 자치라도" → <mark>자치론</mark><br>비타협적: 타협 없이 즉시 독립</div><div><h3>사회주의 (좌익)</h3>새로 들어온 사상이고 계급 해방이랑 민족 해방을 같이 목표로 함</div></div>
+<p>그러다 외국에서 신호가 옴. 코민테른이 방침을 바꿨고 중국에서 <mark>1차 국공합작(1924)</mark>이 이뤄지면서 "좌우가 손잡아도 되는구나" 분위기가 됨. 국내에서는 타협파가 자치론을 떠드는 게 꼴 보기 싫었고 사회주의자들은 치안유지법 때문에 맞고 있었음</p>
+<p>그래서 1927년에 <mark>비타협적 민족주의 + 사회주의</mark>가 손잡고 <mark>신간회</mark>를 만듦. 일제 강점기 <mark>최대 규모</mark>의 <mark>합법적 민족협동전선</mark> 단체였음</p>
+<ul><li>순회강연을 다님</li><li><mark>광주학생항일운동</mark>이 터지자 <mark>진상조사단</mark>을 보냄</li><li>일제의 탄압과 내부 갈등으로 <mark>1931년 해소</mark>됨</li></ul>`],
+["ep9","9화","최종 보스 민족말살통치",`
+<p>1929년 <mark>경제대공황</mark>이 터지자 일본은 전쟁으로 돈을 벌려고 함. <mark>만주사변(1931) → 중일전쟁(1937) → 태평양전쟁(1941)</mark></p>
+<p>한국인을 전쟁에 끌고 가려고 꺼낸 논리가 <mark>내선일체</mark>(일본과 조선은 하나)랑 <mark>일선동조론</mark>(조상이 같다)이었음. ㄴㄴ 아닌데요</p>
+<p><b>황국신민화 정책으로 시킨 것들</b></p>
+<ul><li><mark>황국신민서사</mark> 암송</li><li>일본 왕궁 쪽으로 절하는 <mark>궁성요배</mark></li><li><mark>신사참배</mark></li><li>일본식으로 이름을 바꾸는 <mark>창씨개명</mark></li><li><mark>한국어 사용 금지</mark>, 친일 문학 집필 강요</li></ul>
+<p>이 시기를 대표하는 시인이 <mark>윤동주</mark>임. 금지된 한글로 끝까지 시를 썼음</p>
+<p>경제 쪽으로는 한반도를 전쟁물자 창고로 만듦. 이게 <mark>병참기지화 정책</mark>이고 사람이랑 물자를 몽땅 전쟁에 끌어다 씀</p>`],
+["epilogue","에필로그","식민지 근대화론 반박하기",`
+<p>"일본 덕분에 근대화됐다"는 망언을 <mark>식민지근대화론</mark>이라고 함</p>
+<p>반박은 이렇게 하면 됨. 일제가 지은 시설은 수탈하려고 만든 거였고 그마저도 <mark>남북분단과 6.25전쟁</mark> 때 다 파괴됨. 우리는 그 <mark>폐허 위에서 스스로</mark> 빠르게 경제성장을 한 거임</p>`]
+];
+document.getElementById('nav').innerHTML=E.map(e=>`<a href="#${e[0]}">${e[1]}</a>`).join('')+'<a href="#summary">요약</a>';
+document.getElementById('eps').innerHTML=E.map(e=>`<section class="band ep" id="${e[0]}"><div class="wrap"><div class="no">${e[1]}</div><h2>${e[2]}</h2>${e[3]}</div></section>`).join('');
+const q=document.getElementById('q');
+q.addEventListener('click',()=>{const on=document.body.classList.toggle('quiz');q.setAttribute('aria-pressed',on);document.querySelectorAll('mark.show').forEach(m=>m.classList.remove('show'))});
+document.addEventListener('click',ev=>{const m=ev.target.closest('mark');if(m&&document.body.classList.contains('quiz'))m.classList.toggle('show')});
+}
+</script>
+<script>{const lab=()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}};lab();new MutationObserver(lab).observe(document,{childList:true,subtree:true})}</script>
+</body>
+</html>

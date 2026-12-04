@@ -146,6 +146,7 @@ window.__MOCKSRC=q=>q.get('open')==='buds'?'v4.html?l=1':'index.html';
   <button class="app deck in" style="--k:6" data-href="drum.html" id="drum"><span><b>드럼 연습</b><small>퇴사 할게여 · 소연</small></span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
   <button class="app deck in" style="--k:7" data-href="eng.html" id="eng"><span><b>영어 문장 암기</b><small>카드 · 순서 맞추기 · 직접 쓰기</small></span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
   <button class="app deck in" style="--k:8" data-href="math.html" id="math"><span><b>수학 시험 정리</b><small>집합과 명제 · 개념 · 유형 연습 · 풀이</small></span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
+  <button class="app deck in" style="--k:9" data-href="history.html" id="history"><span><b>한국사 시험 정리</b><small>일제강점기 · 스토리로 읽기 · 가리기 퀴즈</small></span><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
   <p class="foot in" style="--k:9">앱 안에서 나가기를 누르면 이 화면으로 돌아와요</p>
 </main>
 
@@ -169,7 +170,7 @@ window.__MOCKSRC=q=>q.get('open')==='buds'?'v4.html?l=1':'index.html';
   document.querySelectorAll('.app').forEach(b=>b.addEventListener('click',()=>{
     if(going)return;going=1;setTimeout(()=>{going=0},2500);
     try{localStorage.setItem('apps.last',b.id)}catch(_){}
-    if(b.id==='present'||b.id==='script'||b.id==='drum'||b.id==='eng'||b.id==='math'||b.id==='early'){wrap.classList.add('go');setTimeout(()=>{(window.top||window).location.href=b.dataset.href},reduce?120:560);return}
+    if(b.id==='present'||b.id==='script'||b.id==='drum'||b.id==='eng'||b.id==='math'||b.id==='history'||b.id==='early'){wrap.classList.add('go');setTimeout(()=>{(window.top||window).location.href=b.dataset.href},reduce?120:560);return}
     if(b.id==='galmuri')return boot(b);
     wrap.classList.add('go');
     setTimeout(()=>{location.href=window.__UI==='desk'?'./?ui=phone&open=buds':b.dataset.href+'?l=1'},reduce?120:560);
