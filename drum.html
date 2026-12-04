@@ -990,11 +990,16 @@ const firstFrom=b=>{let i=0;while(i<EVENTS.length&&EVENTS[i].t<b-1e-6)i++;return
 let jumped=false;
 function seek(beat,countIn){
   pos=countIn?beat-LEAD:beat;countEnd=beat;ai=vi=firstFrom(beat);if(window.__resetPlay)window.__resetPlay();
-  if(au){const t=Math.max(0,pos/2+off());pos=(t-off())*2;if(playing&&useWA()){waStart(pos);jumped=true;return}try{au.currentTime=t}catch(e){}if(au2){try{au2.currentTime=t}catch(e){}}if(playing){hold=true;lastT=t}}
+  pre=false;
+  if(au){if(playing&&useWA()){waStart(pos);jumped=true;return}
+    // 노래 시작보다 앞이면(처음부터 재생) 박자 시계만 먼저 돌리고 노래는 tick에서 0초가 될 때 틂
+    if(playing&&pos/2+off()<0){pre=true;try{au.currentTime=0;if(au2)au2.currentTime=0}catch(e){}anchorPos=pos;anchorTime=now();nextClick=Math.ceil(pos-1e-6);jumped=true;return}
+    const t=Math.max(0,pos/2+off());pos=(t-off())*2;try{au.currentTime=t}catch(e){}if(au2){try{au2.currentTime=t}catch(e){}}if(playing){hold=true;lastT=t}}
   nextClick=Math.ceil(pos-1e-6);
   anchorPos=pos;anchorTime=now()+(playing&&countIn&&!au?.06:0);jumped=true;
 }
 function tick(){
+  if(pre&&playing&&raw()>=-off()*2){pre=false;pos=raw();au.playbackRate=rate;hold=true;lastT=0;try{au.currentTime=Math.max(0,pos/2+off())}catch(e){}const pr=au.play();if(pr&&pr.catch)pr.catch(()=>{})}
   if(au&&playing&&!WA.on){
     if(hold){
       if(!au.paused&&!au.seeking&&au.readyState>=3&&au.currentTime>lastT){pos=audioBeat();anchorPos=pos;anchorTime=now();hold=false;nextClick=Math.ceil(pos-1e-6)}
@@ -1017,7 +1022,7 @@ function tick(){
 }
 function secIndex(p){const b=Math.floor(Math.max(p,0)/4);let k=0;SECTIONS.forEach((s,i)=>{if(b>=s[1])k=i});return k}
 function secRange(k){return[SECTIONS[k][1]*4,(k+1<SECTIONS.length?SECTIONS[k+1][1]*4:TOTAL)]}
-let counting=false,cdEnd=0,cdT=null,rwFrom=0,rwTo=0,rwT0=0;const LEAD=4,RW_MS=600;
+let pre=false,counting=false,cdEnd=0,cdT=null,rwFrom=0,rwTo=0,rwT0=0;const LEAD=4,RW_MS=600;
 // 아이폰 무음 모드(진동)에서도 소리 나게: 오디오 세션을 '재생'으로 + 무음 소리 하나 같이 틀어둠
 try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch(e){}
 const KEEP=(()=>{try{const n=4000,b=new Uint8Array(44+n),v=new DataView(b.buffer),w=(o,t)=>[...t].forEach((c,i)=>b[o+i]=c.charCodeAt(0));
@@ -1036,7 +1041,7 @@ function play(noLead){
   if(au){au.muted=true;const pr=au.play();if(pr&&pr.then)pr.then(()=>{if(counting)au.pause()}).catch(()=>{})}
   if(au2){au2.muted=true;const p2=au2.play();if(p2&&p2.then)p2.then(()=>{if(counting)au2.pause()}).catch(()=>{})}
   // 1단계: 노트가 위로 올라감(이미 지나간 노트는 숨김) → 2단계: 노래가 앞에서부터 다시 흐르며 노트가 내려옴
-  rwFrom=pos;rwTo=noLead?pos:au?Math.max(pos-LEAD,-off()*2):pos-LEAD;rwT0=performance.now();countEnd=pos;
+  rwFrom=pos;rwTo=noLead?pos:pos-LEAD;rwT0=performance.now();countEnd=pos;
   counting=true;wake(true);
   $("play").textContent="⏸ 멈춤";
   cdT=setTimeout(()=>{
@@ -1044,13 +1049,13 @@ function play(noLead){
     if(au){au.pause();au.muted=!drmOn}
     if(au2){au2.pause();au2.muted=!vocOn;au2.playbackRate=rate}
     seek(rwFrom,!noLead);
-    if(au&&!WA.on){au.playbackRate=rate;hold=true;lastT=au.currentTime;const pr=au.play();if(pr&&pr.catch)pr.catch(()=>{})}
+    if(au&&!WA.on&&!pre){au.playbackRate=rate;hold=true;lastT=au.currentTime;const pr=au.play();if(pr&&pr.catch)pr.catch(()=>{})}
     timer=setInterval(tick,25);tick();
   },noLead?0:RW_MS);
 }
 function pause(){const wc=counting;if(counting){clearTimeout(cdT);counting=false;if(au)au.muted=!drmOn;if(au2)au2.muted=!vocOn}
   let np=wc?rwFrom:Math.max(cur(),0);if(!wc&&playing&&np<countEnd)np=countEnd;
-  bkAt=wc||!playing?null:np;pos=np;playing=false;wake(false);hold=false;waStop();if(au)au.pause();if(au2)au2.pause();clearInterval(timer);$("play").textContent="▶ 시작"}
+  bkAt=wc||!playing?null:np;pos=np;playing=false;wake(false);hold=false;pre=false;waStop();if(au)au.pause();if(au2)au2.pause();clearInterval(timer);$("play").textContent="▶ 시작"}
 $("play").onclick=()=>playing||counting?pause():play();
 $("rew").onclick=()=>{const a=playing||counting;if(a)pause();bkAt=null;pos=0;vi=0;if(a)play()};
 chipEls.forEach(b=>b.onclick=()=>{const beat=SECTIONS[+b.dataset.i][1]*4;const a=playing||counting;if(a)pause();bkAt=null;pos=beat;vi=firstFrom(beat);if(a)play()});
