@@ -999,7 +999,7 @@ function seek(beat,countIn){
   anchorPos=pos;anchorTime=now()+(playing&&countIn&&!au?.06:0);jumped=true;
 }
 function tick(){
-  if(pre&&playing&&raw()>=-off()*2){pre=false;pos=raw();au.playbackRate=rate;hold=true;lastT=0;try{au.currentTime=Math.max(0,pos/2+off())}catch(e){}const pr=au.play();if(pr&&pr.catch)pr.catch(()=>{})}
+  if(pre&&playing&&raw()>=-off()*2){pre=false;pos=raw();au.playbackRate=rate;hold=true;try{au.currentTime=Math.max(0,pos/2+off())}catch(e){}lastT=au.currentTime;const pr=au.play();if(pr&&pr.catch)pr.catch(()=>{})}
   if(au&&playing&&!WA.on){
     if(hold){
       if(!au.paused&&!au.seeking&&au.readyState>=3&&au.currentTime>lastT){pos=audioBeat();anchorPos=pos;anchorTime=now();hold=false;nextClick=Math.ceil(pos-1e-6)}
