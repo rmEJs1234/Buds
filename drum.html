@@ -1080,6 +1080,8 @@ function click(t,strong){tone(t,strong?1900:1400,strong?1900:1400,.35,.04,"squar
 const BPM=SG.bpm,BPS=BPM/60;let rate=1,playing=false,pos=0,anchorPos=0,anchorTime=0,ai=0,vi=0,nextClick=0,countEnd=0,loopOn=false,sndOn=true,metOn=false,timer=null;
 const now=()=>ctx?ctx.currentTime:performance.now()/1000;
 let nspd=2;try{nspd=+localStorage.getItem("drumNspd3")||2}catch(e){}
+// 노트 내려오는 속도는 초 단위로 맞춤 (템포 느린 곡도 퇴사 할게여랑 같은 속도로)
+const nsEff=()=>nspd*120/BPM;
 let au=null,au2=null,vocOn=true,drmOn=true,hold=false,lastT=0,OFF=SG.off,nudge=0;
 const SYNCKEY=SONG_ID==="toesa"?"drumSync2":"drumSync_"+SONG_ID;try{nudge=+localStorage.getItem(SYNCKEY)||0}catch(e){}
 const off=()=>OFF+nudge,audioBeat=()=>(au.currentTime-off())*BPS;
@@ -1163,14 +1165,14 @@ function pause(){const wc=counting;if(counting){clearTimeout(cdT);counting=false
 $("play").onclick=()=>playing||counting?pause():play();
 $("rew").onclick=()=>{const a=playing||counting;if(a)pause();bkAt=null;pos=0;vi=0;if(a)play()};
 chipEls.forEach(b=>b.onclick=()=>{const beat=SECTIONS[+b.dataset.i][1]*4;const a=playing||counting;if(a)pause();bkAt=null;pos=beat;vi=firstFrom(beat);if(a)play()});
-document.querySelectorAll("[data-rate]").forEach(b=>b.onclick=()=>{
+document.querySelectorAll("[data-rate]").forEach(b=>b.onclick=()=>{try{localStorage.setItem("drumRate",b.dataset.rate)}catch(_){}
   const p=playing?raw():pos,was=WA.on;rate=+b.dataset.rate;if(au)au.playbackRate=rate;if(au2)au2.playbackRate=rate;
   if(playing){if(useWA())waStart(p);else if(was&&au){waStop();const t=Math.max(0,p/BPS+off());try{au.currentTime=t;if(au2)au2.currentTime=t}catch(e){}
       au.muted=!drmOn;if(au2)au2.muted=!vocOn;pos=p;anchorPos=p;anchorTime=now();hold=true;lastT=t;const pr=au.play();if(pr&&pr.catch)pr.catch(()=>{})}
     else{pos=p;anchorPos=p;anchorTime=now()}}
   document.querySelectorAll("[data-rate]").forEach(x=>x.setAttribute("aria-pressed",x===b));
 });
-const tog=(id,fn)=>$(id).onclick=e=>{const v=e.currentTarget.getAttribute("aria-pressed")!=="true";e.currentTarget.setAttribute("aria-pressed",v);fn(v)};
+const tog=(id,fn)=>$(id).onclick=e=>{const v=e.currentTarget.getAttribute("aria-pressed")!=="true";e.currentTarget.setAttribute("aria-pressed",v);try{localStorage.setItem("drumTog_"+id,v?"1":"0")}catch(_){}fn(v)};
 // ── 재생 중 화면 안 꺼지게
 let wl=null;
 async function wake(on){try{if(on){if(navigator.wakeLock&&!wl){wl=await navigator.wakeLock.request("screen");wl.addEventListener("release",()=>{wl=null})}}else if(wl){const w=wl;wl=null;await w.release()}}catch(e){}}
@@ -1599,6 +1601,7 @@ function hitInput(target){
 }
 let lastBar=-1,lastSec=-1,lastBeat=-1,lastCount="";
 function frame(){
+  const nspd=nsEff();
   if(texDirty&&IMG.prism&&IMG.cym&&IMG.smash&&IMG.gr&&IMG.gy&&IMG.gb&&IMG.gg){rebuildGT();texDirty=false}
   if(counting){const u=Math.min(1,(performance.now()-rwT0)/RW_MS),e=1-Math.pow(1-u,3);pos=rwFrom+(rwTo-rwFrom)*e}
   let p=cur();
@@ -2585,6 +2588,11 @@ const SMPSRC={"K": "data:audio/wav;base64,UklGRtRSAABXQVZFZm10IBAAAAABAAEARKwAAI
   $("songH").onclick=open;$("songH").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();open()}};
   pk.onclick=e=>{const b=e.target.closest("[data-song]");if(!b||b.dataset.song===SONG_ID){close();return}location.search="?song="+b.dataset.song};
   if(SONG_ID!=="toesa"){const c=document.querySelector(".chartg");if(c)c.hidden=true}const hb=$("hudBpm");if(hb)hb.textContent=BPM})();
+</script>
+<script>
+// 노래 바꿔도 설정 그대로: 소리·메트로놈·반복·배치도·속도 기억 (드럼/보컬 켜고 끄기는 곡마다 트랙이 달라서 뺌)
+(()=>{try{["snd","met","loop","kitBtn"].forEach(id=>{const v=localStorage.getItem("drumTog_"+id),b=$(id);if(b&&v!==null&&(v==="1")!==(b.getAttribute("aria-pressed")==="true"))b.click()});
+  const r=localStorage.getItem("drumRate"),b=r&&document.querySelector('[data-rate="'+r+'"]');if(b&&b.getAttribute("aria-pressed")!=="true")b.click()}catch(_){}})();
 </script>
 </body>
 </html>
