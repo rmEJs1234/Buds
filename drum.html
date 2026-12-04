@@ -653,6 +653,12 @@ header #gear{margin-left:0!important}
 .miclearn button.wait small{color:#fff!important}
 @keyframes pulseWait{from{opacity:.75}to{opacity:1}}
 body.low *{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+#sheet{position:fixed;inset:0;z-index:9999;background:#000;touch-action:manipulation}
+#sheet canvas{position:absolute;inset:0;width:100%;height:100%}
+#sheet .shbar{position:absolute;top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));display:flex;gap:8px;align-items:center;transition:opacity .25s}
+#sheet .shbar.hide{opacity:0;pointer-events:none}
+#sheet .shbar button{height:40px;min-width:40px;padding:0 14px;border-radius:12px;border:0;background:rgba(40,40,46,.92);color:#fff;font:600 14px/1 inherit;font-family:inherit}
+#sheet #shInfo{color:#aaa;font:600 13px/1 inherit;font-family:inherit;margin-right:4px;font-variant-numeric:tabular-nums}
 </style>
 </head>
 <body>
@@ -736,6 +742,7 @@ body.low *{backdrop-filter:none!important;-webkit-backdrop-filter:none!important
       <button id="kitBtn" class="tg" aria-pressed="false">배치도</button>
       <button id="scoreBtn" class="tg" aria-pressed="true">배경 악보</button>
       <button id="lowBtn" class="tg" aria-pressed="false">저사양</button>
+      <button id="sheetBtn">악보만 보기</button>
       <button id="cfgBtn" class="tg" aria-pressed="false">설정</button>
       <button id="chartBtn">채보 편집</button>
       <button id="lrcBtn">가사 불러오기</button><input type="file" id="lrcFile" accept=".lrc,.txt,text/plain" hidden>
@@ -2368,6 +2375,7 @@ const SMPSRC={"K": "data:audio/wav;base64,UklGRtRSAABXQVZFZm10IBAAAAABAAEARKwAAI
   btn.onclick=()=>{if(LS.mode==="on")pause();else if(LS.mode)quit();else begin()};
 })();
 </script>
+<div id="sheet" hidden><canvas id="shc"></canvas><div class="shbar"><span id="shInfo"></span><button id="shPlay" aria-label="재생/멈춤">▶</button><button id="shFs">전체화면</button><button id="shX" aria-label="닫기">✕</button></div></div>
 <script>
 // 배경 악보: 고른 채보에 맞는 악보(검은 바탕에 흰 글씨)를 트랙 뒤에 깔고, 지금 치는 곳까지 빨갛게
 // 마디 데이터: [줄, 마디 시작x, 마디 끝x, 박,x, 박,x ...] (연주 순서 105마디 = 1~50 → D.S. 17~38 → Coda 51~83)
@@ -2437,6 +2445,39 @@ const SMPSRC={"K": "data:audio/wav;base64,UklGRtRSAABXQVZFZm10IBAAAAABAAEARKwAAI
     if(hudR&&hudR.w){const cx=hudR.x+hudR.w/2,cy=hudR.y+hudR.h/2,R=Math.max(hudR.w,hudR.h)*.9+20,rg=g.createRadialGradient(cx,cy,0,cx,cy,R);
       rg.addColorStop(0,"rgba(0,0,0,.92)");rg.addColorStop(.6,"rgba(0,0,0,.75)");rg.addColorStop(1,"rgba(0,0,0,0)");g.fillStyle=rg;g.fillRect(cx-R,cy-R,R*2,R*2)}
     g.restore()};
+  // 악보만 보기: 세로면 한 쪽, 가로면 두 쪽 펼침. 지금 치는 마디 빨강, 넘어가면 쪽 넘김
+  {const box=$("sheet"),sc=$("shc"),sx=sc.getContext("2d"),bar=box.querySelector(".shbar"),lc=new Map();let open=false,hideT=0;
+    const showBar=()=>{bar.classList.remove("hide");clearTimeout(hideT);hideT=setTimeout(()=>bar.classList.add("hide"),2500)};
+    const fsOK=!!(document.fullscreenEnabled||document.webkitFullscreenEnabled);if(!fsOK)$("shFs").hidden=true;
+    const isFs=()=>document.fullscreenElement||document.webkitFullscreenElement;
+    $("shFs").onclick=e=>{e.stopPropagation();if(isFs())(document.exitFullscreen||document.webkitExitFullscreen).call(document);else{const f=box.requestFullscreen||box.webkitRequestFullscreen;if(f){const pr=f.call(box);if(pr&&pr.catch)pr.catch(()=>{})}}showBar()};
+    $("shPlay").onclick=e=>{e.stopPropagation();$("play").click();showBar()};
+    $("shX").onclick=e=>{e.stopPropagation();if(isFs())(document.exitFullscreen||document.webkitExitFullscreen).call(document);open=false;box.hidden=true};
+    sc.onclick=showBar;
+    $("sheetBtn").onclick=()=>{open=true;box.hidden=false;showBar();requestAnimationFrame(loop)};
+    const line=(li,s2,dpr)=>{const k=setK+li+"|"+s2.toFixed(4)+"|"+dpr;let c=lc.get(k);if(c)return c;
+      const cw=Math.ceil(SD.w*s2*dpr),ch=Math.ceil(SD.h*s2*dpr),mk=()=>{const v=document.createElement("canvas");v.width=cw;v.height=ch;return v},w=mk(),rr=mk(),wx=w.getContext("2d");
+      wx.imageSmoothingQuality="high";wx.drawImage(IM[li],0,0,SD.w*F,SD.h*F,0,0,cw,ch);const rx=rr.getContext("2d");rx.drawImage(w,0,0);rx.globalCompositeOperation="source-in";rx.fillStyle="#ff3b3b";rx.fillRect(0,0,cw,ch);
+      c={w,r:rr,k:cw/SD.w};lc.set(k,c);while(lc.size>2*SD.n+4)lc.delete(lc.keys().next().value);return c};
+    function loop(){if(!open)return;requestAnimationFrame(loop);
+      const want=CHART==="new"?"nw":"pdf";if(want!==setK)useSet(want);if(!SETS[setK].ready)return;
+      const W=sc.clientWidth,H=sc.clientHeight,dpr=LOW?Math.min(2,devicePixelRatio||1):Math.min(3,devicePixelRatio||1);
+      if(sc.width!==Math.round(W*dpr)||sc.height!==Math.round(H*dpr)){sc.width=Math.round(W*dpr);sc.height=Math.round(H*dpr)}
+      sx.setTransform(dpr,0,0,dpr,0,0);sx.fillStyle="#000";sx.fillRect(0,0,W,H);
+      const two=W>H*1.1,pw=two?W/2:W,pad=two?14:8,top=10,s2=(pw-pad*2)/SD.w,lh=SD.h*s2*.96,per=Math.max(1,Math.floor((H-top-14)/lh));
+      const pages=Math.ceil(SD.n/per),p=cur(),bi=Math.max(0,Math.min(SD.bars.length-1,Math.floor(Math.max(p,0)/4))),fr=p<0?0:Math.min(4,Math.max(p,0)-bi*4),b=SD.bars[bi],li=b[0];
+      const pg=Math.floor(li/per),first=two?pg-pg%2:pg;
+      for(let q=0;q<(two?2:1);q++){const P=first+q;if(P>=pages)break;const ox=q*pw+pad,y0=top+Math.max(0,(H-top-14-per*lh)/2);
+        for(let j=0;j<per;j++){const L=P*per+j;if(L>=SD.n)break;const C=line(L,s2,dpr),y=y0+j*lh,w=SD.w*s2,h=SD.h*s2;
+          sx.globalAlpha=L<li?.55:1;sx.drawImage(C.w,ox,y,w,h);sx.globalAlpha=1;
+          if(L!==li)continue;
+          const x0=Math.max(0,b[4]-16),x1=Math.min(xAt(b,fr)+12,b[2]);if(x1>x0+1){const sw=(x1-x0)*C.k;sx.drawImage(C.r,x0*C.k,0,sw,C.r.height,ox+x0*s2,y,(x1-x0)*s2,h)}
+          if(b[1]>1){sx.fillStyle="rgba(0,0,0,.45)";sx.fillRect(ox,y,b[1]*s2,h)}
+          sx.fillStyle="rgba(255,59,59,.9)";sx.fillRect(ox+xAt(b,fr)*s2-1,y+(SD.st-SD.sh*.9)*s2,2,SD.sh*2.8*s2)}
+        sx.fillStyle="#666";sx.font="600 11px system-ui,sans-serif";sx.textAlign="center";sx.fillText((P+1)+" / "+pages,q*pw+pw/2,H-4)}
+      if(two){sx.fillStyle="#222";sx.fillRect(W/2-.5,8,1,H-16)}
+      $("shPlay").textContent=playing||counting?"⏸":"▶";$("shInfo").textContent="마디 "+(bi+1)}
+  }
 })();
 </script>
 </body>
