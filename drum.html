@@ -1674,8 +1674,10 @@ function frame(){
   const archOf=hw=>hw*.016,archY=(x,hw)=>{const u=(x-CX)/Math.max(1,hw);return -archOf(hw)*(1-u*u)},archTilt=(x,hw)=>Math.atan(2*.016*(x-CX)/Math.max(1,hw));
   g.save();quad(top,bot,1,1);g.clip();
   g.fillStyle="#050507";g.fillRect(0,top.y,VW,bot.y-top.y);
-  if(IMG.track){const st=2/(s*dpr),TL=4;
-    for(let y=top.y;y<bot.y;y+=st){const d=y+st/2-VY,hw=d*KK,z=(1/d-1/DH)/ZS,v=(((p*nspd+z)/TL)%1+1)%1;
+  // 띠 높이를 무늬 한 줄 크기에 맞춤: 가까운 쪽(무늬가 크게 보이는 곳)은 띠를 굵게 → 사파리에서 drawImage 수 크게 줄임, 모양은 그대로
+  if(IMG.track){const st0=2/(s*dpr),stMax=10/(s*dpr),TL=4;
+    for(let y=top.y,st;y<bot.y;y+=st){const d0=y-VY,rowPx=TL*d0*d0*ZS/1024;st=Math.max(st0,Math.min(stMax,rowPx));
+      const d=y+st/2-VY,hw=d*KK,z=(1/d-1/DH)/ZS,v=(((p*nspd+z)/TL)%1+1)%1;
       g.drawImage(IMG.track,0,Math.min(1023,(1-v)*1024),512,1,CX-hw,y,hw*2,st+.6)}}
   // RB3 트랙 가장자리 입체 비네팅
   {const cg=g.createLinearGradient(CX-bot.hw,0,CX+bot.hw,0);
@@ -1688,14 +1690,18 @@ function frame(){
   if(!window.RS){const mk=rev=>{const c=document.createElement("canvas");c.width=64;c.height=1;const x=c.getContext("2d"),gr=x.createLinearGradient(0,0,64,0);
       [[0,"#14151c"],[.32,"#7c8094"],[.58,"#45485a"],[1,"#0a0a0f"]].forEach(a=>gr.addColorStop(rev?1-a[0]:a[0],a[1]));x.fillStyle=gr;x.fillRect(0,0,64,1);return c};
     window.RS=mk(false);window.RSL=mk(true)}
-  {const st=2/(s*dpr);for(let y=top.y;y<bot.y;y+=st){const hw=(y+st/2-VY)*KK,rw=hw*.046;
-    g.drawImage(RS,0,0,64,1,CX+hw,y,rw,st+.6);g.drawImage(RSL,0,0,64,1,CX-hw-rw,y,rw,st+.6)}}
+  // 레일은 매 프레임 똑같아서 한 장에 미리 그려 두고 붙이기만 함
+  {const key=[VW,VH,s,dpr,top.y,bot.y,CX,VY,KK].join();if(window.RSK!==key){window.RSK=key;const c=window.RSC||(window.RSC=document.createElement("canvas"));
+     c.width=Math.ceil(VW*s*dpr);c.height=Math.ceil(VH*s*dpr);const x=c.getContext("2d");x.setTransform(s*dpr,0,0,s*dpr,0,0);x.clearRect(0,0,VW,VH);
+     const st=2/(s*dpr);for(let y=top.y;y<bot.y;y+=st){const hw=(y+st/2-VY)*KK,rw=hw*.046;
+       x.drawImage(RS,0,0,64,1,CX+hw,y,rw,st+.6);x.drawImage(RSL,0,0,64,1,CX-hw-rw,y,rw,st+.6)}}
+   g.drawImage(window.RSC,0,0,VW,VH)}
   // RB3 마디선 & 박자선 (스샷처럼 살짝 아치형으로 휘어진 은은한 선)
   for(let bt=Math.max(0,Math.ceil(p));(bt-p)*nspd<=ZMAX&&bt<=TOTAL;bt+=1){const q=pj((bt-p)*nspd),isBar=bt%4===0,bow=archOf(q.hw);
     g.strokeStyle=isBar?"rgba(215,225,248,.28)":"rgba(165,175,205,.09)";g.lineWidth=(isBar?3.0:1.2)*q.sc;
     g.beginPath();g.moveTo(CX-q.hw,q.y);g.quadraticCurveTo(CX,q.y-bow*2,CX+q.hw,q.y);g.stroke();}
   const tnow=performance.now(),kg=Math.max(0,1-(tnow-(glow.K||0))/260);
-  cv.style.transform="";
+  if(cv.style.transform)cv.style.transform="";
   // RB3 타격선 패드 하우징 틀 (가운데가 살짝 솟은 아치형)
   const h0=pj(ZY(915)),h1=pj(ZY(1008)),gb1=pj(ZY(1046)),pa=pj(ZY(925)),pb=pj(ZY(1000)),th=pb.y-pa.y;
   const hBow0=archOf(h0.hw),hBow1=archOf(h1.hw);
@@ -1712,7 +1718,7 @@ function frame(){
       const bg=g.createLinearGradient(0,y0,0,y1);bg.addColorStop(0,col);bg.addColorStop(1,"rgba(0,0,0,0)");
       g.globalAlpha=gl*.55;g.fillStyle=bg;g.beginPath();g.moveTo(a[0],y0);g.lineTo(a[1],y0);g.lineTo(b[1],y1);g.lineTo(b[0],y1);g.closePath();g.fill();g.globalAlpha=1}
     const ya=pj(ZY(930)).y,yb=pj(ZY(998)).y;
-    const padRows=()=>{const st=1/(s*dpr);for(let y=ya;y<yb;y+=st){const hw=(y+st/2-VY)*KK,lw=hw/2,t=(y-ya)/(yb-ya);
+    const padRows=()=>{const st=Math.max(1/(s*dpr),(yb-ya)/56);for(let y=ya;y<yb;y+=st){const hw=(y+st/2-VY)*KK,lw=hw/2,t=(y-ya)/(yb-ya);
       g.drawImage(GT.smash[i],10,55-Math.min(55,Math.floor(t*56)),176,1,CX-hw+i*lw+lw*.06,y,lw*.88,st+.5)}};
     if(GT)padRows();
     if(gl){g.globalCompositeOperation="lighter";
