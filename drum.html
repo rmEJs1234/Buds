@@ -1118,17 +1118,12 @@ function seek(beat,countIn){
   nextClick=Math.ceil(pos-1e-6);
   anchorPos=pos;anchorTime=now()+(playing&&countIn&&!au?.06:0);jumped=true;
 }
-let holdAt=0;
 function tick(){
   if(pre&&playing&&raw()>=-off()*BPS){pre=false;pos=raw();au.playbackRate=rate;hold=true;try{au.currentTime=Math.max(0,pos/BPS+off())}catch(e){}lastT=au.currentTime;const pr=au.play();if(pr&&pr.catch)pr.catch(()=>{})}
   if(au&&playing&&!WA.on){
     if(hold){
-      if(!au.paused&&!au.seeking&&au.readyState>=3&&au.currentTime>lastT){pos=audioBeat();anchorPos=pos;anchorTime=now();hold=false;holdAt=0;nextClick=Math.ceil(pos-1e-6)}
-      else{lastT=au.currentTime;
-        // 아이폰이 노래 재생을 막거나 늦으면 화면이 멈춘 채로 남던 것 방지: 1.5초 지나면 다시 틀어보고, 3초면 노래 없이라도 진행
-        const w=performance.now();if(!holdAt)holdAt=w;
-        if(w-holdAt>1500&&au.paused){const pr=au.play();if(pr&&pr.catch)pr.catch(()=>{})}
-        if(w-holdAt>3000){hold=false;holdAt=0;anchorPos=pos;anchorTime=now()}else return}
+      if(!au.paused&&!au.seeking&&au.readyState>=3&&au.currentTime>lastT){pos=audioBeat();anchorPos=pos;anchorTime=now();hold=false;nextClick=Math.ceil(pos-1e-6)}
+      else{lastT=au.currentTime;return}
     }else if(!au.paused&&!au.seeking&&Math.abs(audioBeat()-raw())>.05){anchorPos=audioBeat();anchorTime=now()}
   }
   if(au&&au2&&playing&&!hold&&!au.paused&&!WA.on){
@@ -2624,14 +2619,6 @@ const SMPSRC={"K": "data:audio/wav;base64,UklGRtRSAABXQVZFZm10IBAAAAABAAEARKwAAI
 document.addEventListener("visibilitychange",()=>{
   if(document.hidden){if(playing||counting)pause()}
   else if(ctx&&ctx.state!=="running"){try{ctx.resume()}catch(e){}}});
-</script>
-<script>
-// 새 버전 자동 적용: 아이폰 사파리·홈 화면 앱은 옛날 페이지를 오래 들고 있음 → 열 때 최신 파일이랑 코드 비교해서 다르면 한 번 새로 불러옴
-(()=>{const src=d=>[...d.querySelectorAll("script:not([src])")].map(x=>x.textContent).join("\n");
-  setTimeout(()=>{if(playing||counting)return;fetch(location.pathname+"?nc="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():null).then(t=>{
-    if(!t||src(new DOMParser().parseFromString(t,"text/html"))===src(document))return;
-    let n=0;try{n=+sessionStorage.getItem("drumUpd")||0;sessionStorage.setItem("drumUpd",n+1)}catch(e){}if(n>=2||playing||counting)return;
-    const u=new URL(location.href);u.searchParams.set("v",Date.now());location.replace(u)}).catch(()=>{})},1500)})();
 </script>
 </body>
 </html>
