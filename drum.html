@@ -1118,12 +1118,17 @@ function seek(beat,countIn){
   nextClick=Math.ceil(pos-1e-6);
   anchorPos=pos;anchorTime=now()+(playing&&countIn&&!au?.06:0);jumped=true;
 }
+let holdAt=0;
 function tick(){
   if(pre&&playing&&raw()>=-off()*BPS){pre=false;pos=raw();au.playbackRate=rate;hold=true;try{au.currentTime=Math.max(0,pos/BPS+off())}catch(e){}lastT=au.currentTime;const pr=au.play();if(pr&&pr.catch)pr.catch(()=>{})}
   if(au&&playing&&!WA.on){
     if(hold){
-      if(!au.paused&&!au.seeking&&au.readyState>=3&&au.currentTime>lastT){pos=audioBeat();anchorPos=pos;anchorTime=now();hold=false;nextClick=Math.ceil(pos-1e-6)}
-      else{lastT=au.currentTime;return}
+      if(!au.paused&&!au.seeking&&au.readyState>=3&&au.currentTime>lastT){pos=audioBeat();anchorPos=pos;anchorTime=now();hold=false;holdAt=0;nextClick=Math.ceil(pos-1e-6)}
+      else{lastT=au.currentTime;
+        // 아이폰이 노래 재생을 막거나 늦으면 화면이 멈춘 채로 남던 것 방지: 1.5초 지나면 다시 틀어보고, 3초면 노래 없이라도 진행
+        const w=performance.now();if(!holdAt)holdAt=w;
+        if(w-holdAt>1500&&au.paused){const pr=au.play();if(pr&&pr.catch)pr.catch(()=>{})}
+        if(w-holdAt>3000){hold=false;holdAt=0;anchorPos=pos;anchorTime=now()}else return}
     }else if(!au.paused&&!au.seeking&&Math.abs(audioBeat()-raw())>.05){anchorPos=audioBeat();anchorTime=now()}
   }
   if(au&&au2&&playing&&!hold&&!au.paused&&!WA.on){
