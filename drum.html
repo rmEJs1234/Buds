@@ -1724,13 +1724,8 @@ function frame(){
       const bg=g.createLinearGradient(0,y0,0,y1);bg.addColorStop(0,col);bg.addColorStop(1,"rgba(0,0,0,0)");
       g.globalAlpha=gl*.55;g.fillStyle=bg;g.beginPath();g.moveTo(a[0],y0);g.lineTo(a[1],y0);g.lineTo(b[1],y1);g.lineTo(b[0],y1);g.closePath();g.fill();g.globalAlpha=1}
     const ya=pj(ZY(930)).y,yb=pj(ZY(998)).y;
-    // 패드는 모양이 안 변해서 레인마다 한 장으로 미리 그려 두고 붙이기만 함
-    const padRows=()=>{const im=GT.smash[i],key=[ya,yb,VW,s,dpr,CX,KK,VY].join();
-      if(!im.__pk||im.__pk!==key){const c=im.__pc||(im.__pc=document.createElement("canvas"));c.width=Math.ceil(VW*s*dpr);c.height=Math.ceil((yb-ya)*s*dpr);
-        const x=c.getContext("2d");x.setTransform(s*dpr,0,0,s*dpr,0,-ya*s*dpr);x.imageSmoothingQuality="high";
-        const st=Math.max(1/(s*dpr),(yb-ya)/56);for(let y=ya;y<yb;y+=st){const hw=(y+st/2-VY)*KK,lw=hw/2,t=(y-ya)/(yb-ya);
-          x.drawImage(im,10,55-Math.min(55,Math.floor(t*56)),176,1,CX-hw+i*lw+lw*.06,y,lw*.88,st+.5)}im.__pk=key}
-      g.drawImage(im.__pc,0,ya,VW,yb-ya)};
+    const padRows=()=>{const st=Math.max(1/(s*dpr),(yb-ya)/56);for(let y=ya;y<yb;y+=st){const hw=(y+st/2-VY)*KK,lw=hw/2,t=(y-ya)/(yb-ya);
+      g.drawImage(GT.smash[i],10,55-Math.min(55,Math.floor(t*56)),176,1,CX-hw+i*lw+lw*.06,y,lw*.88,st+.5)}};
     if(GT)padRows();
     if(gl){g.globalCompositeOperation="lighter";
       if(GT){g.globalAlpha=gl*.85;padRows()}
