@@ -1280,29 +1280,6 @@ let SH;const mkSH=()=>{SH=LCOL.map(k=>({g:rgba(COL[k],.26),l:mix(COL[k],"#ffffff
 const bgc=document.createElement("canvas");
 // 스크린샷(893x919) 기준 좌표: 소실점 y=-211, 중심 x=458, 타격선 y=722
 const IMG={};Object.entries(TEXSRC).forEach(([k,src])=>{const im=new Image();im.onload=()=>IMG[k]=im;im.src=src});
-// 트랙 바닥을 WebGL(그래픽카드)로 한 번에 그림: 2D로 띠 수백 개 붙이던 걸 픽셀마다 계산 → 사파리에서 특히 빠름. 안 되면 예전 방식
-const GLT=(()=>{let c,gl,pr,tex,U={},ok=null,texOf=null;
-  const init=()=>{ok=false;try{c=document.createElement("canvas");gl=c.getContext("webgl",{premultipliedAlpha:true,alpha:true,antialias:false,preserveDrawingBuffer:false});if(!gl)return;
-    const sh=(t,src)=>{const x=gl.createShader(t);gl.shaderSource(x,src);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw gl.getShaderInfoLog(x);return x};
-    pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,"attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}"));
-    gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,`precision highp float;uniform sampler2D T;uniform vec2 R;uniform float K,TY,VY,KK,DH,ZS,CX,SC,TL;
-      void main(){float X=gl_FragCoord.x/K,Y=TY+(R.y-gl_FragCoord.y)/K,d=Y-VY,hw=d*KK;
-        float u=(X-(CX-hw))/(2.*hw);if(u<0.||u>1.||d<=0.){gl_FragColor=vec4(0.);return;}
-        float z=(1./d-1./DH)/ZS,v=fract((SC+z)/TL);gl_FragColor=texture2D(T,vec2(u,1.-v));}`));
-    gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS))return;gl.useProgram(pr);
-    const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
-    const a=gl.getAttribLocation(pr,"a");gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);
-    ["T","R","K","TY","VY","KK","DH","ZS","CX","SC","TL"].forEach(n=>U[n]=gl.getUniformLocation(pr,n));ok=true}catch(e){ok=false}};
-  // 그려서 캔버스를 돌려줌 (실패하면 null → 예전 띠 방식)
-  return(img,o)=>{if(ok===null)init();if(!ok)return null;
-    if(texOf!==img){tex=tex||gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);
-      gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img);gl.generateMipmap(gl.TEXTURE_2D);
-      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
-      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.REPEAT);texOf=img}
-    const w=Math.max(1,Math.round(o.w*o.k)),h=Math.max(1,Math.round(o.h*o.k));if(c.width!==w||c.height!==h){c.width=w;c.height=h}
-    gl.viewport(0,0,w,h);gl.uniform1i(U.T,0);gl.uniform2f(U.R,w,h);gl.uniform1f(U.K,w/o.w);gl.uniform1f(U.TY,o.ty);
-    gl.uniform1f(U.VY,o.VY);gl.uniform1f(U.KK,o.KK);gl.uniform1f(U.DH,o.DH);gl.uniform1f(U.ZS,o.ZS);gl.uniform1f(U.CX,o.CX);gl.uniform1f(U.SC,o.sc);gl.uniform1f(U.TL,o.TL);
-    gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);return c}})();
 const CELLS=[[0,0],[0,128],[128,128],[0,256]],SMY=[4,68,132,196],GLOWK=["gr","gy","gb","gg"];
 const slice3=(im,cx,cy,x,y,w,h,cw)=>{g.drawImage(im,cx,cy+4,24,104,x,y,cw,h);g.drawImage(im,cx+24,cy+4,82,104,x+cw,y,w-cw*2,h);g.drawImage(im,cx+106,cy+4,22,104,x+w-cw,y,cw,h)};
 // 락밴드 레퍼런스(1244x1265) 실측: 소실점 y=129, 중심 x=622, 폭 기울기 .51, 트랙 끝 y=517, 타격선 y=965
@@ -1705,8 +1682,6 @@ function frame(){
   g.fillStyle="#050507";g.fillRect(0,top.y,VW,bot.y-top.y);
   // 띠 높이를 무늬 한 줄 크기에 맞춤: 가까운 쪽(무늬가 크게 보이는 곳)은 띠를 굵게 → 사파리에서 drawImage 수 크게 줄임, 모양은 그대로
   if(IMG.track){const st0=2/(s*dpr),stMax=10/(s*dpr),TL=4;
-    const gc=GLT(IMG.track,{w:VW,h:bot.y-top.y,k:s*dpr,ty:top.y,VY,KK,DH,ZS,CX,sc:p*nspd,TL});
-    if(gc)g.drawImage(gc,0,top.y,VW,bot.y-top.y);else
     for(let y=top.y,st;y<bot.y;y+=st){const d0=y-VY,rowPx=TL*d0*d0*ZS/1024;st=Math.max(st0,Math.min(stMax,rowPx));
       const d=y+st/2-VY,hw=d*KK,z=(1/d-1/DH)/ZS,v=(((p*nspd+z)/TL)%1+1)%1;
       g.drawImage(IMG.track,0,Math.min(1023,(1-v)*1024),512,1,CX-hw,y,hw*2,st+.6)}}
