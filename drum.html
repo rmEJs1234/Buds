@@ -2010,8 +2010,8 @@ function frame(){
   if(si!==lastSec){lastSec=si;chipEls.forEach((c,i)=>c.classList.toggle("on",i===si));const ch=$("chips"),c=chipEls[si];ch.scrollTo({left:c.offsetLeft-ch.clientWidth/2+c.offsetWidth/2,top:c.offsetTop-ch.offsetTop-ch.clientHeight/2+c.offsetHeight/2,behavior:"smooth"})}
   const bt=playing?((Math.floor(p)%4)+4)%4:-1;
   if(bt!==lastBeat){lastBeat=bt;beatEls.forEach((d,i)=>d.classList.toggle("on",i===bt))}
-  const cnt="";
-  if(cnt!==lastCount){lastCount=cnt;$("count").textContent=cnt;$("count").style.display=cnt?"flex":"none"}
+  const cnt=playing&&p<countEnd&&countEnd-p<=3?String(Math.ceil(countEnd-p-1e-6)):"";  // 카운트인 마지막 3박에 3·2·1
+  if(cnt!==lastCount){lastCount=cnt;const ce=$("count");ce.textContent=cnt;ce.style.display=cnt?"flex":"none";if(cnt&&ce.animate)ce.animate([{transform:"scale(1.5)",opacity:0},{transform:"scale(1)",opacity:.9}],{duration:220,easing:"ease-out"})}
   {const pc=Math.min(Math.max(p,0),TOTAL)/TOTAL*100;$("prog").style.width=pc+"%";$("sKnob").style.left=pc+"%";
    const sc=Math.floor(Math.min(Math.max(p,0),TOTAL)/BPS);if(sc!==lastSecT){lastSecT=sc;$("tCur").textContent=mmss(sc)}}
   try{chFollow(p)}catch(e){}
