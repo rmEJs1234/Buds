@@ -1115,7 +1115,7 @@ const timeOf=b=>anchorTime+(b-anchorPos)*60/(BPM*rate);
 const firstFrom=b=>{let i=0;while(i<EVENTS.length&&EVENTS[i].t<b-1e-6)i++;return i};
 let jumped=false;
 function seek(beat,countIn){
-  pos=countIn?beat-LEAD:beat;countEnd=beat;ai=vi=firstFrom(beat);if(window.__resetPlay)window.__resetPlay();
+  pos=countIn?beat-(countIn===true?LEAD:countIn):beat;countEnd=beat;ai=vi=firstFrom(beat);if(window.__resetPlay)window.__resetPlay();
   pre=false;
   if(au){if(playing&&useWA()){waStart(pos);jumped=true;return}
     // 노래 시작보다 앞이면(처음부터 재생) 박자 시계만 먼저 돌리고 노래는 tick에서 0초가 될 때 틂
@@ -1160,26 +1160,28 @@ const KEEP=(()=>{try{const n=4000,b=new Uint8Array(44+n),v=new DataView(b.buffer
   w(0,"RIFF");v.setUint32(4,36+n,true);w(8,"WAVEfmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,8000,true);
   v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,"data");v.setUint32(40,n,true);b.fill(128,44);
   const a=new Audio(URL.createObjectURL(new Blob([b],{type:"audio/wav"})));a.loop=true;a.setAttribute("playsinline","");return a}catch(e){return null}})();
-// 멈춤 → 그 자리에서 다시 시작하면 한 마디 앞 마디 첫 박부터 (탐색바·구간·처음으로 등으로 옮겼으면 안 돌아감)
-let bkAt=null,sbAt=null;
+// 멈춘 그 자리에서 다시 누르면 되감기·카운트인 없이 바로 이어서
+let bkAt=null,sbAt=null,cdOn=false;
 function play(noLead){
   if(sbAt!==null&&Math.abs(pos-sbAt)<1e-6)noLead=true;sbAt=null;
-  if(bkAt!==null&&Math.abs(pos-bkAt)<1e-6){pos=Math.max(0,(Math.floor(pos/4+1e-6)-1)*4);vi=ai=firstFrom(pos)}bkAt=null;
+  if(bkAt!==null&&Math.abs(pos-bkAt)<1e-6)noLead=true;bkAt=null;
   if(KEEP){const pr=KEEP.play();if(pr&&pr.catch)pr.catch(()=>{})}
   initAudio();if(ctx&&ctx.state==="suspended")ctx.resume();
   if(pos>=TOTAL-2||pos<0)pos=0;
+  // 맨 처음부터 틀 때는 3.5초 이상 기다렸다 시작 (마디 단위로 늘림)
+  const L=pos<1e-6?LEAD*Math.max(1,Math.ceil(3.5*BPM*rate/60/LEAD)):LEAD;
   // 누른 순간에 재생 권한만 미리 열어두고(무음)
   if(au){au.muted=true;const pr=au.play();if(pr&&pr.then)pr.then(()=>{if(counting)au.pause()}).catch(()=>{})}
   if(au2){au2.muted=true;const p2=au2.play();if(p2&&p2.then)p2.then(()=>{if(counting)au2.pause()}).catch(()=>{})}
   // 1단계: 노트가 위로 올라감(이미 지나간 노트는 숨김) → 2단계: 노래가 앞에서부터 다시 흐르며 노트가 내려옴
-  rwFrom=pos;rwTo=noLead?pos:pos-LEAD;rwT0=performance.now();countEnd=pos;
+  rwFrom=pos;rwTo=noLead?pos:pos-L;cdOn=!noLead;rwT0=performance.now();countEnd=pos;
   counting=true;wake(true);
   $("play").textContent="⏸ 멈춤";
   cdT=setTimeout(()=>{
     counting=false;playing=true;
     if(au){au.pause();au.muted=!drmOn}
     if(au2){au2.pause();au2.muted=!vocOn;au2.playbackRate=rate}
-    seek(rwFrom,!noLead);
+    seek(rwFrom,noLead?false:L);
     if(au&&!WA.on&&!pre){au.playbackRate=rate;hold=true;lastT=au.currentTime;const pr=au.play();if(pr&&pr.catch)pr.catch(()=>{})}
     timer=setInterval(tick,25);tick();
   },noLead?0:RW_MS);
@@ -2016,7 +2018,7 @@ function frame(){
   if(si!==lastSec){lastSec=si;chipEls.forEach((c,i)=>c.classList.toggle("on",i===si));const ch=$("chips"),c=chipEls[si];ch.scrollTo({left:c.offsetLeft-ch.clientWidth/2+c.offsetWidth/2,top:c.offsetTop-ch.offsetTop-ch.clientHeight/2+c.offsetHeight/2,behavior:"smooth"})}
   const bt=playing?((Math.floor(p)%4)+4)%4:-1;
   if(bt!==lastBeat){lastBeat=bt;beatEls.forEach((d,i)=>d.classList.toggle("on",i===bt))}
-  const cnt=playing&&p<countEnd&&countEnd-p<=3?String(Math.ceil(countEnd-p-1e-6)):"";  // 카운트인 마지막 3박에 3·2·1
+  const cnt=cdOn&&playing&&p<countEnd&&countEnd-p<=3?String(Math.ceil(countEnd-p-1e-6)):"";  // 카운트인 마지막 3박에 3·2·1
   if(cnt!==lastCount){const was=lastCount;lastCount=cnt;const ce=$("count"),w=$("cdW"),n=$("cdN");ce.style.display=cnt?"flex":"none";
     if(cnt){n.textContent=cnt;w.classList.remove("ping");void w.offsetWidth;w.classList.add("ping");
       if(n.animate)n.animate([{transform:"scale(.4)",opacity:0},{transform:"scale(1)",opacity:1}],{duration:420,easing:"cubic-bezier(.3,1.35,.4,1)"});
