@@ -2617,7 +2617,7 @@ const SMPSRC={"K": "data:audio/wav;base64,UklGRtRSAABXQVZFZm10IBAAAAABAAEARKwAAI
     g.restore()};
   // 악보만 보기: [따라가기] 치는 줄 크게 + 쭉 내려가며 스크롤 / [쪽 보기] 세로 한 쪽·가로 두 쪽(한 쪽 = 8줄). 마디 누르면 거기부터 재생
   {const box=$("sheet"),sc=$("shc"),sx=sc.getContext("2d"),bar=box.querySelector(".shbar"),lc=new Map(),PER=8;
-    let open=false,hideT=0,fp=-1,lastT=0,rects=[],tap=null,ext=null,extK="";
+    let open=false,hideT=0,fp=-1,lastT=0,rects=[],tap=null,ext=null,extK="",pvL=-1,pv=0,pc=0;
     let lay="follow";try{lay=localStorage.getItem("drumSheetLay")||"follow"}catch(_){}
     const layBtn=document.createElement("button");layBtn.id="shLay";bar.insertBefore(layBtn,$("shFs"));
     const layTx=()=>{layBtn.textContent=lay==="follow"?"쪽 보기로":"따라가기로"};layTx();
@@ -2655,19 +2655,20 @@ const SMPSRC={"K": "data:audio/wav;base64,UklGRtRSAABXQVZFZm10IBAAAAABAAEARKwAAI
       sx.setTransform(dpr,0,0,dpr,0,0);sx.fillStyle="#000";sx.fillRect(0,0,W,H);rects=[];
       const p=cur(),bi=BI(p),fr=p<0?0:Math.min(4,Math.max(p,0)-Math.floor(Math.max(p,0)/4)*4),b=SD.bars[bi],li=b[0];
       if(lay==="follow"){
-        // 줄마다 왼쪽·오른쪽 끝 → 줄 안에서 얼마나 왔는지로 부드럽게 스크롤
+        // 줄 안에서는 가만히, 다음 줄로 넘어갈 때만 휙 (0.15초)
         if(extK!==setK){extK=setK;ext=[];SD.bars.forEach(q=>{const e=ext[q[0]]||(ext[q[0]]=[1e9,0]);e[0]=Math.min(e[0],q[1]);e[1]=Math.max(e[1],q[2])})}
-        const e=ext[li]||[0,SD.w],tg=li+pal((xAt(b,fr)-e[0])/Math.max(1,e[1]-e[0]));
-        const now=performance.now(),dt=Math.min(.1,(now-lastT)/1000);lastT=now;
-        if(fp<0||Math.abs(tg-fp)>3)fp=tg;else fp+=(tg-fp)*(1-Math.exp(-dt*5));
-        // 세로 화면은 줄이 작아서 치는 줄을 1.7배로 키우고 재생선 따라 옆으로 밀어줌
-        const pad=W>700?24:8,s2=(W-pad*2)/SD.w,Z=H>W*1.1?1.7:1,L0=Math.floor(fp);
-        const kOf=L=>pal(1-Math.abs(L+.5-fp)*1.1),sOf=L=>s2*(.74+.26*kOf(L))*(1+(Z-1)*kOf(L)),hOf=L=>SD.h*sOf(L)*.92;
-        const ys={};ys[L0]=H*.42-(fp-L0)*hOf(L0);for(let L=L0+1;L<=L0+8;L++)ys[L]=ys[L-1]+hOf(L-1);for(let L=L0-1;L>=L0-6;L--)ys[L]=ys[L+1]-hOf(L);
+        const now=performance.now(),dt=Math.min(.1,(now-lastT)/1000),qk=1-Math.exp(-dt*22);lastT=now;
+        if(fp<0||Math.abs(li-fp)>3)fp=li;else fp+=(li-fp)*qk;if(Math.abs(li-fp)<.002)fp=li;
+        // 세로 화면은 줄이 작아서 치는 줄을 1.7배로 키움. 옆으로는 재생선이 끝에 닿을 때만 한 번에 넘김
+        const pad=W>700?24:8,s2=(W-pad*2)/SD.w,Z=H>W*1.1?1.7:1,L0=Math.floor(fp),f=fp-L0;
+        const kOf=L=>pal(1-Math.abs(L-fp)*1.1),sOf=L=>s2*(.74+.26*kOf(L))*(1+(Z-1)*kOf(L)),hOf=L=>SD.h*sOf(L)*.92;
+        const ys={};ys[L0]=H*.42-hOf(L0)/2-f*(hOf(L0)+hOf(L0+1))/2;for(let L=L0+1;L<=L0+8;L++)ys[L]=ys[L-1]+hOf(L-1);for(let L=L0-1;L>=L0-6;L--)ys[L]=ys[L+1]-hOf(L);
+        const sC=s2*Z,wC=SD.w*sC,eC=ext[li]||[0,SD.w],xpC=xAt(b,fr),lo=W-pad-wC;
+        if(wC>W-pad*2){if(pvL!==li){pvL=li;pv=Math.min(pad,Math.max(lo,pad-(eC[0]-20)*sC));pc=pv}
+          const sxp=pv+xpC*sC;if(sxp>W*.86||sxp<W*.06)pv=Math.min(pad,Math.max(lo,W*.12-xpC*sC));pc+=(pv-pc)*qk}
         for(let L=L0-6;L<=L0+8;L++){if(L<0||L>=SD.n)continue;const y=ys[L];if(y>H||y+hOf(L)<0)continue;
-          const k=kOf(L),s=sOf(L),w=SD.w*s,e2=ext[L]||[0,SD.w],xp=L===li?xAt(b,fr):L>li?e2[0]:e2[1];
-          const px=w>W-pad*2?Math.min(pad,Math.max(W-pad-w,W*.4-xp*s)):(W-w)/2,x=(W-w)/2+(px-(W-w)/2)*k;
-          drawL(L,line(L,Math.min(s2*Z,F/dpr),dpr),x,y,s,L+.5<fp?.25+.6*k:.4+.6*k,bi,fr)}
+          const k=kOf(L),s=sOf(L),w=SD.w*s,x=L===li&&wC>W-pad*2?(W-w)/2+(pc-(W-wC)/2)*k*(w/wC):(W-w)/2;
+          drawL(L,line(L,Math.min(s2*Z,F/dpr),dpr),x,y,s,L<fp?.25+.6*k:.4+.6*k,bi,fr)}
         const fg=sx.createLinearGradient(0,0,0,H*.18);fg.addColorStop(0,"#000");fg.addColorStop(1,"rgba(0,0,0,0)");sx.fillStyle=fg;sx.fillRect(0,0,W,H*.18);
       }else{
         const two=W>H*1.1,pw=two?W/2:W,pad=two?14:8,top=10,avH=H-top-20,s2=Math.min((pw-pad*2)/SD.w,avH/(PER*SD.h*.96)),lh=SD.h*s2*.96;
