@@ -1823,7 +1823,7 @@ function frame(){
     if(e.t<countEnd-1e-6&&p<countEnd&&(playing||counting))continue;
     const z=(e.t-p)*nspd,q=pj(z);
     if(z<0&&playing)continue;
-    g.globalAlpha=z<0?Math.max(0,1+(e.t-p)*5):Math.min(1,(ZMAX-z)*4);
+    {const u=Math.min(1,(ZMAX-z)/.8);g.globalAlpha=z<0?Math.max(0,1+(e.t-p)*5):u*u*(3-2*u)}
     const er=.24+.08*TN,GS=CFG.gem;
     if(GT){
     if(e.ins.includes("K")&&!(playMode==="play"&&hitDone.has(i+"_K"))){ // RB3 킥 바: 살짝 아치형으로 휘어진 주황 튜브 + 양끝 레일 클램프 캡
@@ -1862,14 +1862,14 @@ function frame(){
         g.fillStyle="rgba(0,0,0,.68)";g.beginPath();g.ellipse(x,cy+ry*.36,rx*1.02,ry*.95,0,0,7);g.fill();
         // 1.5 옆면 두께: 림 아래로 보이는 어두운 금속 측면
         {const wg=g.createLinearGradient(x-rx,cy,x+rx,cy);wg.addColorStop(0,"#2a2d3a");wg.addColorStop(.3,"#7d8296");wg.addColorStop(.7,"#4a4e60");wg.addColorStop(1,"#1c1e28");
-        g.fillStyle=wg;g.beginPath();g.ellipse(x,cy+ry*.62,rx,ry*.9,0,0,7);g.fill();g.lineWidth=Math.max(1,ry*.06);g.strokeStyle="rgba(0,0,0,.8)";g.stroke()}
+        g.fillStyle=wg;g.beginPath();g.ellipse(x,cy+ry*.4,rx,ry*.88,0,0,7);g.fill();g.lineWidth=Math.max(1,ry*.06);g.strokeStyle="rgba(0,0,0,.8)";g.stroke()}
         // 2. 전면 화이트/실버 하부 림 (아래쪽 앞면으로 볼록하게 감싸는 크롬/흰색 테두리)
         const lipG=g.createLinearGradient(x-rx,cy,x+rx,cy);
         lipG.addColorStop(0,"#9aa0b4");lipG.addColorStop(.18,"#ffffff");lipG.addColorStop(.82,"#ffffff");lipG.addColorStop(1,"#8d93a8");
         g.fillStyle=lipG;g.beginPath();g.ellipse(x,cy+ry*.18,rx,ry*.90,0,0,7);g.fill();
         g.lineWidth=Math.max(1,ry*.08);g.strokeStyle="rgba(0,0,0,.75)";g.stroke();
         // 3. 심벌 전체 완만한 삿갓형(원뿔) 본체 — 바깥 가장자리부터 꼭대기까지 하나로 이어지는 매끈한 경사면
-        const bx=rx*.96,by=ry*.82,baseY=cy-ry*.02,peakY=baseY-ry*(.85+.38*CFG.dome);
+        const bx=rx*.96,by=ry*.82,baseY=cy-ry*.02,peakY=baseY-ry*(.85+.38*CFG.dome),domeY=baseY-(baseY-peakY)*.62;
         g.save();
         g.beginPath();
         // 아래쪽 앞면 둥근 타원 호 (0 ~ PI) + 위쪽 꼭대기(peakY)로 완만하게 이어지는 삿갓 실루엣
@@ -1883,9 +1883,10 @@ function frame(){
         g.beginPath();
         g.moveTo(x-bx,baseY);
         g.bezierCurveTo(x-bx,baseY+by*1.32,x+bx,baseY+by*1.32,x+bx,baseY);
-        g.quadraticCurveTo(x+bx*.52,peakY+by*.06,x,peakY);
-        g.quadraticCurveTo(x-bx*.52,peakY+by*.06,x-bx,baseY);
+        g.bezierCurveTo(x+bx*.9,domeY+(baseY-domeY)*.35,x+bx*.42,domeY,x,domeY);
+        g.bezierCurveTo(x-bx*.42,domeY,x-bx*.9,domeY+(baseY-domeY)*.35,x-bx,baseY);
         g.closePath();
+        g.moveTo(x-bx*.68,baseY+by*.18);g.bezierCurveTo(x-bx*.41,baseY+by*.75,x+bx*.41,baseY+by*.75,x+bx*.68,baseY+by*.18);g.lineTo(x,peakY);g.closePath();
         g.clip();
         // 바깥 어두운 유광 컬러 베이스
         const bodyG=g.createLinearGradient(x-bx,baseY,x+bx,baseY);
@@ -1940,10 +1941,17 @@ function frame(){
         g.beginPath();
         g.moveTo(x-bx,baseY);
         g.bezierCurveTo(x-bx,baseY+by*1.32,x+bx,baseY+by*1.32,x+bx,baseY);
-        g.quadraticCurveTo(x+bx*.52,peakY+by*.06,x,peakY);
-        g.quadraticCurveTo(x-bx*.52,peakY+by*.06,x-bx,baseY);
+        g.bezierCurveTo(x+bx*.9,domeY+(baseY-domeY)*.35,x+bx*.42,domeY,x,domeY);
+        g.bezierCurveTo(x-bx*.42,domeY,x-bx*.9,domeY+(baseY-domeY)*.35,x-bx,baseY);
+        // 돔 테두리는 꼭지랑 겹치는 곳만 빼고 그림
+        g.save();const dp=new Path2D();dp.rect(x-rx*2,peakY-ry*2,rx*4,ry*6);dp.moveTo(x-bx*.68,baseY+by*.18);dp.lineTo(x,peakY);dp.lineTo(x+bx*.68,baseY+by*.18);dp.closePath();g.clip(dp,"evenodd");
+        g.lineWidth=1.2;g.strokeStyle="rgba(0,0,0,.78)";g.stroke();g.restore();
+        g.save();g.beginPath();g.rect(x-rx*2,peakY-ry*2,rx*4,ry*6);        g.moveTo(x-bx,baseY);
+        g.bezierCurveTo(x-bx,baseY+by*1.32,x+bx,baseY+by*1.32,x+bx,baseY);
+        g.bezierCurveTo(x+bx*.9,domeY+(baseY-domeY)*.35,x+bx*.42,domeY,x,domeY);
+        g.bezierCurveTo(x-bx*.42,domeY,x-bx*.9,domeY+(baseY-domeY)*.35,x-bx,baseY);
         g.closePath();
-        g.lineWidth=1.2;g.strokeStyle="rgba(0,0,0,.78)";g.stroke();
+        g.clip("evenodd");g.beginPath();g.moveTo(x-bx*.68,baseY+by*.18);g.lineTo(x,peakY);g.lineTo(x+bx*.68,baseY+by*.18);g.lineWidth=1.2;g.strokeStyle="rgba(0,0,0,.78)";g.stroke();g.restore();
       }else{ // RB3 북 젬 (스샷 100% 동일: 두꺼운 흰색 하부 베젤 + 볼록한 가로 실린더 바 + 양끝 둥근 다크 크롬 캡)
         const gw=lw*.92*GS,gh=gw*(.26+.06*TN),cr=gh*.32,y0=q.y-gh*.58,ix=x-gw/2,iy=y0,iw=gw,ih=gh;
         // 1. 바닥 그림자
