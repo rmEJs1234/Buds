@@ -1833,9 +1833,9 @@ function frame(){
     if(e.ins.includes("K")&&!(playMode==="play"&&hitDone.has(i+"_K"))){ // RB3 킥 바: 살짝 아치형으로 휘어진 주황 튜브 + 양끝 레일 클램프 캡
       // 눕힌 판: 윗면은 카메라 각도만큼 납작하게, 그 아래 얇은 앞면
       const h0=14*q.sc*CFG.kick,kF=Math.min(.75,Math.max(.15,.28+(ZS*DH/KK-.573)*.44)),top=h0*Math.min(1,kF*1.6),sd=h0*.3,h=top+sd,xw=q.hw*1.005,bow=archOf(xw),y0=q.y-h/2,kc=COL.K,ga=g.globalAlpha;
-      g.save();g.translate(0,-h0*.12); // 원래 튜브 중심 높이 근처
-      const arcBar=(dy,hh)=>{g.beginPath();g.moveTo(CX-xw,q.y+dy-hh/2);g.quadraticCurveTo(CX,q.y+dy-hh/2-bow*6,CX+xw,q.y+dy-hh/2);
-        g.lineTo(CX+xw,q.y+dy+hh/2);g.quadraticCurveTo(CX,q.y+dy+hh/2-bow*6,CX-xw,q.y+dy+hh/2);g.closePath()}; // 마디선이랑 같은 휨
+      g.save(); // 젬이랑 같은 높이(q.y)에 둠
+      const arcBar=(dy,hh)=>{g.beginPath();g.moveTo(CX-xw,q.y+dy-hh/2);g.quadraticCurveTo(CX,q.y+dy-hh/2-bow*2,CX+xw,q.y+dy-hh/2);
+        g.lineTo(CX+xw,q.y+dy+hh/2);g.quadraticCurveTo(CX,q.y+dy+hh/2-bow*2,CX-xw,q.y+dy+hh/2);g.closePath()}; // 젬 휨(archY)이랑 같게
       // 바닥에 붙은 그림자 (아래로 띄우면 떠 보임)
       if(z>ZY(915)){g.fillStyle="rgba(0,0,0,.45)";arcBar(h*.12,h*1.1);g.fill()}
       // 은은한 주황 글로우: 흐릿하게 번지는 빛
