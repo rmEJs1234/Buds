@@ -1751,7 +1751,9 @@ function frame(){
   for(let bt=Math.max(0,Math.ceil(p));(bt-p)*nspd<=ZMAX&&bt<=TOTAL;bt+=1){const q=pj((bt-p)*nspd),isBar=bt%4===0,bow=archOf(q.hw);
     const ln=()=>{g.beginPath();g.moveTo(CX-q.hw,q.y);g.quadraticCurveTo(CX,q.y-bow*2,CX+q.hw,q.y);g.stroke()};
     const fa=Math.min(1,(ZMAX-(bt-p)*nspd)/.8); // 노트처럼 끝에서 서서히
-    if(isBar){g.globalAlpha=fa;g.strokeStyle="rgba(150,152,160,.6)";g.lineWidth=2.6*q.sc;ln();g.globalAlpha=1} // 마디선: 회색, 트랙 안에서만
+    if(isBar){ // 마디선: 회색, 더 둥글게 휘고 양옆은 페이드
+      const mg=g.createLinearGradient(CX-q.hw,0,CX+q.hw,0);mg.addColorStop(0,"rgba(150,152,160,0)");mg.addColorStop(.28,"rgba(150,152,160,.6)");mg.addColorStop(.72,"rgba(150,152,160,.6)");mg.addColorStop(1,"rgba(150,152,160,0)");
+      g.globalAlpha=fa;g.strokeStyle=mg;g.lineWidth=2.6*q.sc;g.lineCap="round";g.beginPath();g.moveTo(CX-q.hw,q.y);g.quadraticCurveTo(CX,q.y-bow*6,CX+q.hw,q.y);g.stroke();g.lineCap="butt";g.globalAlpha=1}
     else{g.strokeStyle="rgba(165,175,205,.12)";g.lineWidth=1.2*q.sc;ln()}}
   const tnow=performance.now(),kg=Math.max(0,1-(tnow-(glow.K||0))/260);
   if(cv.style.transform)cv.style.transform="";
