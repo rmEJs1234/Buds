@@ -2816,6 +2816,10 @@ body.prac #chips,body.prac .lyr,body.prac #sMarks{visibility:hidden}
 
 /* ── 아이패드: 아래 독 하나에 재생·위치·속도·반복, 나머지는 ⋯ */
 body.pad .seek{display:none!important}
+/* 악보만 보기 중에도 아래 독은 그대로: 악보 판은 독 위까지만, 독·메뉴는 그 위에 */
+body.pad:has(#sheet:not([hidden])) #sheet{bottom:calc(66px + env(safe-area-inset-bottom))}
+body.pad:has(#sheet:not([hidden])) #dock{z-index:10000}
+body.pad:has(#sheet:not([hidden])) .drawer{z-index:10001!important}
 
 body.pad .hud{top:auto!important;bottom:86px!important;left:20px!important}
 body.pad .drawer .grp.main,body.pad .drawer .grp.rate{display:none!important}
@@ -2947,6 +2951,9 @@ body.pad #audDiag{grid-column:1/-1;margin-top:4px!important}
   ["sheetBtn","pracBtn","scoreBtn","kitBtn","met"].forEach(id=>{const b=$(id);if(b)dc.appendChild(b)});
   dr.append(rateSeg,$("loop"),$("ctlTog"));r2.append(dl,dc,dr);dock.append($("sbar"),r2);
   document.body.appendChild(dock);
+  // 독의 '악보만 보기'는 켜고 끄는 버튼 (켜져 있으면 초록)
+  const sb=$("sheetBtn"),sh=$("sheet");sb.addEventListener("click",e=>{if(!sh.hidden){e.stopImmediatePropagation();$("shX").click()}},true);
+  new MutationObserver(()=>sb.setAttribute("aria-pressed",!sh.hidden)).observe(sh,{attributes:true,attributeFilter:["hidden"]});
   dispatchEvent(new Event("resize"));  // 트랙을 독 위 공간에 맞춰 다시 그림
   $("ctlTog").textContent="⋯";$("ctlTog").setAttribute("aria-label","설정 더 보기");$("loop").textContent="구간반복";
 })();
