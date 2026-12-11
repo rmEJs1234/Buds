@@ -1963,13 +1963,13 @@ function frame(){
         g.closePath();
         g.clip("evenodd");g.beginPath();g.moveTo(x-bx*.68,baseY+by*.18);g.lineTo(x,peakY);g.lineTo(x+bx*.68,baseY+by*.18);g.lineWidth=1.2;g.strokeStyle="rgba(0,0,0,.78)";g.stroke();g.restore();
       }else{ // RB3 북 젬 (스샷 100% 동일: 두꺼운 흰색 하부 베젤 + 볼록한 가로 실린더 바 + 양끝 둥근 다크 크롬 캡)
-        const gw=lw*.92*GS,gh=gw*(.18+.04*TN),cr=gh*.32,y0=q.y-gh*.58,ix=x-gw/2,iy=y0,iw=gw,ih=gh;
+        const gw=lw*.92*GS,gh=gw*(.24+.05*TN),cr=gh*.32,y0=q.y-gh*.58,ix=x-gw/2,iy=y0,iw=gw,ih=gh;
         // 1. 바닥 그림자
-        g.fillStyle="rgba(0,0,0,.72)";rr(ix,iy+ih*.16,iw,ih,cr);g.fill();
+        g.fillStyle="rgba(0,0,0,.72)";rr(ix,iy+ih*.2,iw,ih,cr);g.fill();
         // 2. 두꺼운 순백색 하부 베젤 (스샷에서 젬 아래로 또렷하게 보이는 흰 판)
         const botG=g.createLinearGradient(ix,0,ix+iw,0);
         botG.addColorStop(0,"#c2c7d6");botG.addColorStop(.12,"#ffffff");botG.addColorStop(.88,"#ffffff");botG.addColorStop(1,"#b4b9c8");
-        g.fillStyle=botG;rr(ix,iy+ih*.1,iw,ih*.96,cr);g.fill();
+        g.fillStyle=botG;rr(ix,iy+ih*.12,iw,ih*.96,cr);g.fill();
         g.lineWidth=1.4;g.strokeStyle="rgba(0,0,0,.8)";g.stroke();
         // 3. 상단 3D 실린더 본체 (클리핑)
         const capW=Math.min(iw*.18,ih*.64);
