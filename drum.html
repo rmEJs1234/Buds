@@ -1751,8 +1751,7 @@ function frame(){
   for(let bt=Math.max(0,Math.ceil(p));(bt-p)*nspd<=ZMAX&&bt<=TOTAL;bt+=1){const q=pj((bt-p)*nspd),isBar=bt%4===0,bow=archOf(q.hw);
     const ln=()=>{g.beginPath();g.moveTo(CX-q.hw,q.y);g.quadraticCurveTo(CX,q.y-bow*2,CX+q.hw,q.y);g.stroke()};
     const fa=Math.min(1,(ZMAX-(bt-p)*nspd)/.8); // 노트처럼 끝에서 서서히
-    if(isBar){g.globalAlpha=fa;g.strokeStyle="rgba(150,170,220,.18)";g.lineWidth=9*q.sc;ln(); // 마디선: 은은한 번짐 + 또렷한 흰 줄
-      g.strokeStyle="rgba(240,244,255,.8)";g.lineWidth=2.6*q.sc;ln();g.globalAlpha=1}
+    if(isBar){g.globalAlpha=fa;g.strokeStyle="rgba(150,152,160,.6)";g.lineWidth=2.6*q.sc;ln();g.globalAlpha=1} // 마디선: 회색, 트랙 안에서만
     else{g.strokeStyle="rgba(165,175,205,.12)";g.lineWidth=1.2*q.sc;ln()}}
   const tnow=performance.now(),kg=Math.max(0,1-(tnow-(glow.K||0))/260);
   if(cv.style.transform)cv.style.transform="";
@@ -2006,13 +2005,6 @@ function frame(){
     }
     g.globalAlpha=1;
   }
-  // 마디 표시: 킥이 마디선을 덮어도 보이게 양쪽 레일 위에 흰 눈금
-  for(let bt=Math.ceil(Math.max(0,p)/4)*4;(bt-p)*nspd<=ZMAX&&bt<=TOTAL;bt+=4){const z=(bt-p)*nspd;if(z<0)continue;
-    const q=pj(z),a=Math.min(1,(ZMAX-z)/.8);g.globalAlpha=a;g.lineCap="round";
-    for(const sg of[-1,1]){const x0=CX+sg*q.hw*.9,x1=CX+sg*q.hw*1.1;
-      g.strokeStyle="rgba(170,190,255,.4)";g.lineWidth=11*q.sc;g.beginPath();g.moveTo(x0,q.y);g.lineTo(x1,q.y);g.stroke();
-      g.strokeStyle="#f4f7ff";g.lineWidth=4.5*q.sc;g.beginPath();g.moveTo(x0,q.y);g.lineTo(x1,q.y);g.stroke()}
-    g.lineCap="butt";g.globalAlpha=1}
   // 타격 파편
   while(parts.length&&tnow-parts[0].t>480)parts.shift();
   g.globalCompositeOperation="lighter";
