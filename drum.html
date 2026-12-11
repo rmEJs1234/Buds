@@ -1343,8 +1343,8 @@ tog("loop",v=>loopOn=v);tog("snd",v=>sndOn=v);tog("met",v=>metOn=v);
 
 // ── 그리기
 const cv=$("cv"),g=cv.getContext("2d");let W=0,H=0;
-// 저사양 모드: 보이는 건 최대한 그대로 두고 무거운 것만 줄임 (해상도 최대 2배, 그림자 빛번짐·유리 블러 끔, 파티클 절반)
-let LOW=false;const LDPR=()=>Math.min(2,window.devicePixelRatio||1);try{LOW=localStorage.getItem("drumLow")==="1"}catch(_){}
+// 저사양 모드: 비주얼 포기하고 알아보기만 되게 (1배 해상도, 트랙 무늬·파티클·블러 끔, 노트는 단색 도형)
+let LOW=false;const LDPR=()=>1;try{LOW=localStorage.getItem("drumLow")==="1"}catch(_){}
 function applyLow(){document.body.classList.toggle("low",LOW);
   if(LOW)Object.defineProperty(g,"shadowBlur",{configurable:true,get(){return 0},set(){}});else delete g.shadowBlur}
 $("lowBtn").setAttribute("aria-pressed",LOW);applyLow();
@@ -1400,8 +1400,8 @@ const parts=[];const glow={},noMotion=matchMedia('(prefers-reduced-motion:reduce
 function flash(c){
   const el=pads[c==="O"?"H":c];glow[c==="K"?"K":laneOf(c)]=performance.now();
   heat=Math.min(1,heat+.07);
-  if(c==="K"&&!noMotion){const t=performance.now();for(let i=0;i<(LOW?7:14);i++)parts.push({li:0,e:i%2?1:-1,t,k:1,cym:false,w:i%4===0,sz:3+Math.random()*4,vx:(i%2?1:-1)*(-20-Math.random()*140),vy:-(60+Math.random()*200)})}
-  if(c!=="K"&&!noMotion){const li=laneOf(c),cym=c==="C"||c==="H"||c==="O"||c==="R",n=LOW?(cym?4:3):(cym?9:7),t=performance.now();
+  if(c==="K"&&!noMotion&&!LOW){const t=performance.now();for(let i=0;i<(LOW?7:14);i++)parts.push({li:0,e:i%2?1:-1,t,k:1,cym:false,w:i%4===0,sz:3+Math.random()*4,vx:(i%2?1:-1)*(-20-Math.random()*140),vy:-(60+Math.random()*200)})}
+  if(c!=="K"&&!noMotion&&!LOW){const li=laneOf(c),cym=c==="C"||c==="H"||c==="O"||c==="R",n=LOW?(cym?4:3):(cym?9:7),t=performance.now();
     for(let i=0;i<n;i++)parts.push({li,t,cym,w:i%2===0,sz:3.5+Math.random()*4.5,vx:(Math.random()-.5)*(cym?220:160),vy:-(150+Math.random()*(cym?260:200))})}
   if(c==="O"||c==="H")$("hatTxt").textContent=c==="O"?"오픈":"하이햇";
   el.classList.remove("hit");void el.getBoundingClientRect();el.classList.add("hit");
@@ -1786,7 +1786,7 @@ function frame(){
   g.save();quad(top,bot,1,1);g.clip();
   g.fillStyle="#050507";g.fillRect(0,top.y,VW,bot.y-top.y);
   // 띠 높이를 무늬 한 줄 크기에 맞춤: 가까운 쪽(무늬가 크게 보이는 곳)은 띠를 굵게 → 사파리에서 drawImage 수 크게 줄임, 모양은 그대로
-  if(IMG.track){const st0=2/(s*dpr),stMax=10/(s*dpr),TL=4;
+  if(IMG.track&&!LOW){const st0=2/(s*dpr),stMax=10/(s*dpr),TL=4;
     const gc=GLT(IMG.track,{w:VW,h:bot.y-top.y,k:s*dpr,ty:top.y,VY,KK,DH,ZS,CX,sc:p*nspd,TL});
     if(gc)g.drawImage(gc,0,top.y,VW,bot.y-top.y);else
     for(let y=top.y,st;y<bot.y;y+=st){const d0=y-VY,rowPx=TL*d0*d0*ZS/1024;st=Math.max(st0,Math.min(stMax,rowPx));
@@ -1891,6 +1891,15 @@ function frame(){
     if(z<0&&playing)continue;
     g.globalAlpha=z<0?Math.max(0,1+(e.t-p)*5):1;
     const er=.24+.08*TN,GS=CFG.gem;
+    if(LOW){ // 저사양: 그라데이션·그림자 없이 단색 도형만 (알아보기만 하면 됨)
+      if(e.ins.includes("K")&&!(playMode==="play"&&hitDone.has(i+"_K"))){const h=Math.max(2,6*q.sc*CFG.kick);g.fillStyle=COL.K;g.fillRect(CX-q.hw,q.y-h/2,q.hw*2,h)}
+      for(const c of e.ins){if(c==="K"||(playMode==="play"&&hitDone.has(i+"_"+c)))continue;
+        const li=laneOf(c),x=lx(li,q.hw),y=q.y+archY(x,q.hw),w=q.hw/2*.86*GS,col=COL[LCOL[li]];
+        if(c==="C"||c==="H"||c==="O"||c==="R"){const ry=Math.max(2,w*.2);g.fillStyle=c==="O"?"#000":col;g.beginPath();g.ellipse(x,y,w/2,ry,0,0,7);g.fill();
+          g.lineWidth=Math.max(1,1.5*q.sc);g.strokeStyle=c==="O"?col:"#fff";g.stroke();
+          g.fillStyle="#fff";g.beginPath();g.moveTo(x-w*.12,y);g.lineTo(x,y-ry*1.8);g.lineTo(x+w*.12,y);g.fill()}
+        else{const h=Math.max(3,w*.26);g.fillStyle=col;g.fillRect(x-w/2,y-h/2,w,h);g.lineWidth=Math.max(1,1.5*q.sc);g.strokeStyle="#fff";g.strokeRect(x-w/2,y-h/2,w,h)}}
+      continue}
     if(GT){
     if(e.ins.includes("K")&&!(playMode==="play"&&hitDone.has(i+"_K"))){ // RB3 킥 바: 살짝 아치형으로 휘어진 주황 튜브 + 양끝 레일 클램프 캡
       // 눕힌 판: 윗면은 카메라 각도만큼 납작하게, 그 아래 얇은 앞면
@@ -3112,6 +3121,10 @@ body.pad #audDiag{grid-column:1/-1;margin-top:4px!important}
 .metro.metR{position:absolute;right:max(40px,15vw);top:62%;transform:translateY(-55%);width:170px;margin:0;z-index:4;pointer-events:none;filter:drop-shadow(0 12px 24px rgba(0,0,0,.65))}
 @media (orientation:portrait){.metro.metR{right:14px;width:72px;top:58%}}
 body.pad .hud{bottom:190px!important} /* 배치도 위로 */
+body.low *{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+body.low .kit .k2g,body.low .kit .k2sh,body.low .kit svg>.k2sh{display:none}
+body.low .kit svg *{filter:none!important}
+body.low .hud .kit,body.low .metro{filter:none!important}
 </style>
 </body>
 </html>
