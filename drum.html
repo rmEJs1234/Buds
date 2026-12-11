@@ -1879,7 +1879,7 @@ function frame(){
         g.fillStyle=lipG;g.beginPath();g.ellipse(x,cy+ry*.18,rx,ry*.90,0,0,7);g.fill();
         g.lineWidth=Math.max(1,ry*.08);g.strokeStyle="rgba(0,0,0,.75)";g.stroke();
         // 3. 심벌 전체 완만한 삿갓형(원뿔) 본체 — 바깥 가장자리부터 꼭대기까지 하나로 이어지는 매끈한 경사면
-        const bx=rx*.96,by=ry*.82,baseY=cy-ry*.02,peakY=baseY-ry*(.85+.38*CFG.dome),domeY=baseY-(baseY-peakY)*.62;
+        const bx=rx*.96,by=ry*.82,baseY=cy-ry*.02,peakY=baseY-ry*(.85+.38*CFG.dome),domeY=baseY-ry*(.85+.38)*.62; // 둥근 판 높이는 고정, 슬라이더는 꼭지만
         g.save();
         g.beginPath();
         // 아래쪽 앞면 둥근 타원 호 (0 ~ PI) + 위쪽 꼭대기(peakY)로 완만하게 이어지는 삿갓 실루엣
@@ -1909,7 +1909,7 @@ function frame(){
           bodyG.addColorStop(.82,mix(col,"#14161f",.52));
           bodyG.addColorStop(1,mix(col,"#08090d",.75));
         }
-        g.fillStyle=bodyG;g.fillRect(x-bx,peakY-2,bx*2,by*2.5);
+        g.fillStyle=bodyG;g.fillRect(x-bx,peakY-2,bx*2,baseY+by*1.4-peakY+2);
         // 4. 심벌 중앙 벨(원뿔) 좌우 비대칭 아나이소트로픽 광택 (왼쪽에서 중앙 꼭대기까지는 하얗게 빛나고, 중앙선 바로 오른쪽은 짙은 어두운 그림자)
         const coneW=bx*.68;
         g.save();
