@@ -1861,6 +1861,11 @@ function frame(){
       if(c==="K"||(playMode==="play"&&hitDone.has(i+"_"+c)))return;
       const li=laneOf(c),lw=q.hw/2,x=lx(li,q.hw),col=COL[LCOL[li]],sh=SH[li],ny=q.y+archY(x,q.hw),ntl=archTilt(x,q.hw);
       g.save();g.translate(x,ny);g.rotate(ntl);g.translate(-x,-q.y);
+      { // 젬마다 트랙에 드리우는 부드러운 그림자 (오른쪽 아래로 살짝)
+        const sr=lw*.78*GS,sf=Math.min(.75,Math.max(.15,.28+(ZS*DH/KK-.573)*.44));
+        g.save();g.translate(x+sr*.2,q.y+sr*sf*.95);g.scale(1,sf*1.15);
+        const sg=g.createRadialGradient(0,0,0,0,0,sr);sg.addColorStop(0,"rgba(0,0,0,.85)");sg.addColorStop(.5,"rgba(0,0,0,.55)");sg.addColorStop(1,"rgba(0,0,0,0)");
+        g.fillStyle=sg;g.beginPath();g.arc(0,0,sr,0,7);g.fill();g.restore()}
       if(c==="C"||c==="H"||c==="O"||c==="R"){ // RB3 프로 드럼 심벌 (초근접 픽셀 실측: 완만한 삿갓형 메탈릭 콘 + 반달형 전면 화이트 림 + 전면 U자 네온 아크)
         const rx=lw*.96*GS/2,ry=rx*Math.min(.75,Math.max(.15,.28+(ZS*DH/KK-.573)*.44)),cy=q.y; // 심벌 납작한 정도: 카메라 각도에 따라 계산(깊이와 무관하게 일정)
         // 1. 바닥 그림자
