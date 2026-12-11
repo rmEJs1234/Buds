@@ -2705,7 +2705,13 @@ const SMPSRC={"K": "data:audio/wav;base64,UklGRtRSAABXQVZFZm10IBAAAAABAAEARKwAAI
 </script>
 <script>
 // 노래 고르기 (제목 누르면 목록)
-(()=>{const pk=$("songPick");$("songList").innerHTML=Object.entries(SONGS).map(([id,x])=>`<button data-song="${id}" aria-current="${id===SONG_ID}"><span>${x.title}</span><small>${x.artist}</small></button>`).join("");
+(()=>{const pk=$("songPick"),PAL=[["#3BE587","#17C163"],["#5AC8FA","#0A84FF"],["#FFB340","#FF9F0A"],["#DA8FFF","#BF5AF2"],["#FF6482","#FF375F"]];
+  // 곡 카드: 색 타일(첫 글자) + 제목·가수 + 템포·마디·길이, 지금 곡은 초록 표시
+  $("songList").innerHTML=Object.entries(SONGS).map(([id,x],i)=>{const c=PAL[i%PAL.length],sec=Math.round(x.bars*4*60/x.bpm);
+    return `<button data-song="${id}" aria-current="${id===SONG_ID}"><i class="sart" style="background:linear-gradient(145deg,${c[0]},${c[1]})">${x.title[0]}</i>
+      <span class="sinfo"><b>${x.title}</b><small>${x.artist}</small><em>♩ ${x.bpm} · ${x.bars}마디 · ${Math.floor(sec/60)}:${String(sec%60).padStart(2,"0")}</em></span>
+      <span class="snow">${id===SONG_ID?"지금 곡":""}</span></button>`}).join("");
+  pk.querySelector("h3").innerHTML='노래 고르기<span class="sx" aria-label="닫기">✕</span>';
   const open=()=>{pk.hidden=false},close=()=>{pk.hidden=true};
   $("songH").onclick=open;$("songH").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();open()}};
   pk.onclick=e=>{const b=e.target.closest("[data-song]");if(!b||b.dataset.song===SONG_ID){close();return}location.search="?song="+b.dataset.song};
@@ -2899,6 +2905,26 @@ body.pad #audDiag{grid-column:1/-1;margin-top:4px!important}
   #dock .dc{gap:6px!important}
   #dock .seg button{padding:0 8px!important}
 }
+
+/* 노래 고르기: 갈무리 다크 카드 */
+#songPick{align-items:center!important;padding:0!important;background:rgba(0,0,0,.55)!important;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+#songPick:not([hidden]) .box{animation:spUp .38s var(--spring) both}
+@keyframes spUp{from{opacity:0;transform:translateY(24px) scale(.97)}}
+#songPick .box{width:min(520px,92vw)!important;padding:18px!important;border:0!important;border-radius:28px!important;background:#1C1C1E!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 0 0 1px rgba(255,255,255,.05),0 30px 60px -20px #000!important}
+#songPick h3{display:flex;justify-content:space-between;align-items:center;margin:2px 4px 14px!important;font:800 22px var(--body)!important;color:#fff!important;letter-spacing:-.02em}
+#songPick h3 .sx{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;background:#2C2C2E;color:#98989F;font-size:14px;cursor:pointer}
+#songList{display:flex;flex-direction:column;gap:10px}
+#songPick #songList button{display:flex!important;align-items:center;gap:14px;padding:12px!important;border-radius:20px!important;background:#2C2C2E!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.06)!important;transition:transform .3s var(--spring),background .2s;cursor:pointer}
+#songPick #songList button:active{transform:scale(.97)}
+#songPick #songList button[aria-current="true"]{background:#24302A!important;box-shadow:inset 0 0 0 1.5px #2BD877!important}
+#songPick .sart{flex:none;width:58px;height:58px;border-radius:16px;display:grid;place-items:center;font:800 26px var(--body);color:#000;font-style:normal;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 6px 14px -6px rgba(0,0,0,.6)}
+#songPick .sinfo{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;text-align:left}
+#songPick .sinfo b{font:800 17px var(--body);color:#fff;letter-spacing:-.02em}
+#songPick .sinfo small{font:600 13px var(--body)!important;color:#98989F!important}
+#songPick .sinfo em{font:700 12px var(--num);font-style:normal;color:#636366;margin-top:2px}
+#songPick .snow{flex:none;font:800 12px var(--body);color:#2BD877}
 </style>
 <script>
 // 노래 로딩 표시: 받는 중 % → 준비 중(디코딩) → 준비 완료. 누르면 다시 불러옴. 준비 전에 재생 누르면 다 되면 재생
