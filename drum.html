@@ -2826,12 +2826,12 @@ body.pad .seek{display:none!important}
 body.pad:has(#sheet:not([hidden])) #sheet{bottom:calc(66px + env(safe-area-inset-bottom))}
 body.pad:has(#sheet:not([hidden])) #dock{z-index:10000}
 body.pad:has(#sheet:not([hidden])) .drawer{z-index:10001!important}
-body.pad #sheet .shbar{top:auto!important;right:auto!important;left:50%;bottom:12px;transform:translateX(-50%);padding:6px;gap:6px!important;border-radius:16px;background:#1C1C1E;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 0 0 1px rgba(255,255,255,.05),0 16px 32px -10px #000;transition:opacity .3s var(--ease),transform .35s var(--spring)!important}
-body.pad #sheet .shbar.hide{transform:translate(-50%,14px) scale(.96)}
-body.pad #sheet #shPlay{display:none}
-body.pad #sheet .shbar button{height:36px!important;border-radius:11px!important;background:#2C2C2E!important;font:700 13px var(--body)!important}
-body.pad #sheet #shInfo{padding:0 8px 0 6px;color:#98989F!important;font:700 13px var(--num)!important}
+body.pad #dock .shbar{position:static!important;display:none!important;gap:6px!important;opacity:1!important;pointer-events:auto!important;transform:none!important}
+body.pad:has(#sheet:not([hidden])) #dock .shbar{display:flex!important}
+body.pad:has(#sheet:not([hidden])) #dock .dc>button:not(#sheetBtn){display:none!important}
+body.pad #dock .shbar #shPlay,body.pad #dock .shbar #shX{display:none!important}
+body.pad #dock .shbar button{height:40px!important;padding:0 13px!important;border-radius:13px!important;border:0!important;background:#2C2C2E!important;color:#fff!important;font:700 13px var(--body)!important}
+body.pad #dock #shInfo{display:none!important}  /* 마디는 독 왼쪽에 이미 있음 */
 
 body.pad .hud{top:auto!important;bottom:86px!important;left:20px!important}
 body.pad .drawer .grp.main,body.pad .drawer .grp.rate{display:none!important}
@@ -2973,6 +2973,7 @@ body.pad #audDiag{grid-column:1/-1;margin-top:4px!important}
   dl.append($("rew"),sk("−5",-5),$("play"),sk("+5",5),hud,tm);
   ["sheetBtn","pracBtn","scoreBtn","kitBtn","met"].forEach(id=>{const b=$(id);if(b)dc.appendChild(b)});
   dr.append(rateSeg,$("loop"),$("ctlTog"));r2.append(dl,dc,dr);dock.append($("sbar"),r2);
+  dc.appendChild(document.querySelector("#sheet .shbar"));
   document.body.appendChild(dock);
   // 독의 '악보만 보기'는 켜고 끄는 버튼 (켜져 있으면 초록)
   const sb=$("sheetBtn"),sh=$("sheet");sb.addEventListener("click",e=>{if(!sh.hidden){e.stopImmediatePropagation();$("shX").click()}},true);
