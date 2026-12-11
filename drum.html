@@ -1833,29 +1833,27 @@ function frame(){
     if(e.ins.includes("K")&&!(playMode==="play"&&hitDone.has(i+"_K"))){ // RB3 킥 바: 살짝 아치형으로 휘어진 주황 튜브 + 양끝 레일 클램프 캡
       // 눕힌 판: 윗면은 카메라 각도만큼 납작하게, 그 아래 얇은 앞면
       const h0=14*q.sc*CFG.kick,kF=Math.min(.75,Math.max(.15,.28+(ZS*DH/KK-.573)*.44)),top=h0*Math.min(1,kF*1.6),sd=h0*.3,h=top+sd,xw=q.hw*1.005,bow=archOf(xw),y0=q.y-h/2,kc=COL.K,ga=g.globalAlpha;
-      const arcBar=(dy,hh)=>{g.beginPath();g.moveTo(CX-xw,q.y+dy-hh/2);g.quadraticCurveTo(CX,q.y+dy-hh/2-bow*2,CX+xw,q.y+dy-hh/2);
-        g.lineTo(CX+xw,q.y+dy+hh/2);g.quadraticCurveTo(CX,q.y+dy+hh/2-bow*2,CX-xw,q.y+dy+hh/2);g.closePath()};
-      // 바 아래 그림자
-      g.fillStyle="rgba(0,0,0,.6)";arcBar(h*.35,h*.9);g.fill();
-      // 은은한 주황 글로우
-      g.save();g.globalCompositeOperation="lighter";
-      const gg=g.createLinearGradient(0,q.y-h*2.4-bow,0,q.y+h*2.4);
-      gg.addColorStop(0,rgba(kc,0));gg.addColorStop(.5,rgba(kc,.38));gg.addColorStop(1,rgba(kc,0));
-      g.fillStyle=gg;arcBar(0,h*2.8);g.fill();g.restore();g.globalAlpha=ga;
-      // 3D 원통형 앰버·골드 본체
-      const kb=g.createLinearGradient(0,y0-bow*2,0,y0+top);
+      const arcBar=(dy,hh)=>{g.beginPath();g.moveTo(CX-xw,q.y+dy-hh/2);g.quadraticCurveTo(CX,q.y+dy-hh/2-bow*6,CX+xw,q.y+dy-hh/2);
+        g.lineTo(CX+xw,q.y+dy+hh/2);g.quadraticCurveTo(CX,q.y+dy+hh/2-bow*6,CX-xw,q.y+dy+hh/2);g.closePath()}; // 마디선이랑 같은 휨
+      // 바닥에 붙은 그림자 (아래로 띄우면 떠 보임)
+      g.fillStyle="rgba(0,0,0,.45)";arcBar(h*.12,h*1.1);g.fill();
+      // 은은한 주황 글로우: 흐릿하게 번지는 빛
+      g.save();g.globalCompositeOperation="lighter";g.shadowColor=rgba(kc,.85);g.shadowBlur=h*2.6*s*dpr;
+      g.fillStyle=rgba(kc,.25);arcBar(0,h);g.fill();g.restore();g.globalAlpha=ga;
+      // 눕힌 앰버 판 본체: 윗면 + 얇은 앞면
+      const kb=g.createLinearGradient(0,y0-bow*3,0,y0+top);
       kb.addColorStop(0,"#b85800");kb.addColorStop(.55,"#ff9a14");kb.addColorStop(.88,"#ffe08a");kb.addColorStop(1,"#ffb02e");
       g.fillStyle=kb;arcBar(-h/2+top/2,top);g.fill();
       const ks=g.createLinearGradient(0,y0+top,0,y0+h);ks.addColorStop(0,"#c05a00");ks.addColorStop(1,"#3a1600");
       g.fillStyle=ks;arcBar(h/2-sd/2,sd);g.fill();
       g.lineWidth=Math.max(1,1.3*q.sc);g.strokeStyle="rgba(30,10,0,.85)";arcBar(0,h);g.stroke();
-      // 양끝 어두운 금속/갈색 클램프 마개 (스샷처럼 레일에 물리는 끝단)
+      // 양끝 금속 마개도 판이랑 같이 누움 (윗면 밝게, 앞면 어둡게, 높이는 판과 같음)
       const cw=Math.max(4,h0*.75);
       for(const sg of[-1,1]){
-        const cx0=sg<0?CX-xw-cw*.3:CX+xw-cw*.7;
+        const cx0=sg<0?CX-xw-cw*.3:CX+xw-cw*.7,tf=top/h;
         const cg=g.createLinearGradient(0,y0,0,y0+h);
-        cg.addColorStop(0,"#2a221c");cg.addColorStop(.4,"#a88b73");cg.addColorStop(.7,"#3d2e24");cg.addColorStop(1,"#120d0a");
-        g.fillStyle=cg;rr(cx0,q.y-h*.58,cw,h*1.16,cw*.28);g.fill();
+        cg.addColorStop(0,"#4a3c30");cg.addColorStop(tf*.7,"#b89a80");cg.addColorStop(tf,"#6a5646");cg.addColorStop(tf+.01,"#3d2e24");cg.addColorStop(1,"#120d0a");
+        g.fillStyle=cg;rr(cx0,y0,cw,h,Math.min(cw,h)*.3);g.fill();
         g.lineWidth=1;g.strokeStyle="#000";g.stroke();
       }
     }
