@@ -1333,7 +1333,7 @@ const ZY=y=>(1/(y*R-VY)-1/DH)/ZS;
 const CURL=[];for(let k=0;k<=40;k++){const t=k/40,a=t*3.4*Math.PI,r=.03+.19*t;CURL.push([.5+r*Math.cos(a),.5+r*Math.sin(a)])}
 {const[eu,ev]=CURL[CURL.length-1];for(let k=1;k<=14;k++){const t=k/14;CURL.push([eu+(.05-eu)*t,ev+(1-ev)*t+.12*Math.sin(Math.PI*t)])}}
 function mkbg(){bgc.width=Math.max(2,W|0);bgc.height=Math.max(2,H|0);const b=bgc.getContext("2d");b.fillStyle="#000";b.fillRect(0,0,W,H)}
-function fit(){const r=cv.getBoundingClientRect(),d=LOW?LDPR():(window.devicePixelRatio||1);W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0);mkbg()}
+function fit(){const r=cv.getBoundingClientRect(),d=LOW?LDPR():(window.devicePixelRatio||1);if(r.width===W&&r.height===H&&cv.width===Math.round(W*d)&&cv.height===Math.round(H*d))return;W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0);mkbg()}
 window.addEventListener("resize",fit);fit();try{new ResizeObserver(fit).observe($("lanes"))}catch(e){}
 const parts=[];const glow={},noMotion=matchMedia('(prefers-reduced-motion:reduce)').matches;const pads={};LANES.forEach(l=>pads[l]=$("p-"+l));
 function flash(c){
