@@ -1014,7 +1014,7 @@ const BARS_LOVE={ // x가 오선 맨 윗줄에 걸치면 라이드(R), 그 위�
 5:"CK R RS R RK RK RS R",
 6:"RK R RS R RK RK RS R",
 7:"RK R RS R RK RK RS R",
-8:"CK R RS R/-/K/X X T S/T F",
+8:"CK R RS R/-/K/S S T S/T F",
 9:"CK H HS H HK HK HS H",
 10:"HK H HS H HK HK HS H",
 11:"HK H HS H HK HK HS H",
@@ -1040,31 +1040,31 @@ const BARS_LOVE={ // x가 오선 맨 윗줄에 걸치면 라이드(R), 그 위�
 31:"RK R RS R RK RK RS R",
 32:"RK R RS R RK/T RK CS R",
 33:"CK R RS R RK RK RS R",
-34:"CK OF OF OF OF OF/-/X/X S/T F",
-35:"CK R RS R RK/X RK RS R",
-36:"RK R RS R RK/X RK RS R",
-37:"RK R RS R RK/X RK RS R",
-38:"RK R RS R RK/X RK CS R",
-39:"CK R RS R RK/X RK RS R",
-40:"RK R RS R RK/X RK RS R",
-41:"RK R RS R RK/X RK RS R",
-42:"CK R RS R/-/K/X X T S/T F",
-43:"CK P PS P PK PK PS P",
-44:"PK P PS P PK PK PS P",
-45:"PK P PS P PK PK PS P",
-46:"PK P PS P PK PK PS P",
-47:"PK P PS P PK PK PS P",
-48:"PK P PS P PK PK PS P",
-49:"PK P PS P PK PK PS P",
-50:"PK P PS P PK PK SF/K P",
-51:"CK P PS P PK PK PS P",
-52:"PK P PS P PK PK PS P",
-53:"PK P PS P PK PK PS P",
-54:"PK P PS P PK PK CS P",
-55:"CK P PS P PK PK PS P",
-56:"PK P PS P PK PK PS P",
-57:"CK P PS P PK PK PS P",
-58:"CK R/K CS T CK T/-/X/X S/T F",
+34:"CK OF OF OF OF OF/-/S/S S/T F",
+35:"CK R RS R RK/S RK RS R",
+36:"RK R RS R RK/S RK RS R",
+37:"RK R RS R RK/S RK RS R",
+38:"RK R RS R RK/S RK CS R",
+39:"CK R RS R RK/S RK RS R",
+40:"RK R RS R RK/S RK RS R",
+41:"RK R RS R RK/S RK RS R",
+42:"CK R RS R/-/K/S S T S/T F",
+43:"CK R RS R RK RK RS R",
+44:"RK R RS R RK RK RS R",
+45:"RK R RS R RK RK RS R",
+46:"RK R RS R RK RK RS R",
+47:"RK R RS R RK RK RS R",
+48:"RK R RS R RK RK RS R",
+49:"RK R RS R RK RK RS R",
+50:"RK R RS R RK RK SF/K R",
+51:"CK R RS R RK RK RS R",
+52:"RK R RS R RK RK RS R",
+53:"RK R RS R RK RK RS R",
+54:"RK R RS R RK RK CS R",
+55:"CK R RS R RK RK RS R",
+56:"RK R RS R RK RK RS R",
+57:"CK R RS R RK RK RS R",
+58:"CK R/K CS T CK T/-/S/S S/T F",
 59:"CK R RS R RK RK RS R",
 60:"RK R RS R RK RK RS R",
 61:"RK R RS R RK RK RS R",
@@ -1073,15 +1073,15 @@ const BARS_LOVE={ // x가 오선 맨 윗줄에 걸치면 라이드(R), 그 위�
 64:"RK R RS R RK RK RS R",
 65:"RK R RS R RK RK RS R",
 66:"RK R RS R RK/T RK CS R",
-67:"CK R RS R RK/X RK RS R",
-68:"CK R/K CS/T -/K CX T/-/X/X S/T F",
-69:"CK R RS R RK/X RK RS R",
-70:"RK R RS R RK/X RK RS R",
-71:"RK R RS R RK/X RK RS R",
-72:"RK R RS R/T H/K CX S/T F",
-73:"CK R RS R RK/X RK RS R",
-74:"RK R RS R RK/X RK RS R",
-75:"CK R RS R RK/X RK RS R",
+67:"CK R RS R RK/S RK RS R",
+68:"CK R/K CS/T -/K CS T/-/S/S S/T F",
+69:"CK R RS R RK/S RK RS R",
+70:"RK R RS R RK/S RK RS R",
+71:"RK R RS R RK/S RK RS R",
+72:"RK R RS R/T H/K CS S/T F",
+73:"CK R RS R RK/S RK RS R",
+74:"RK R RS R RK/S RK RS R",
+75:"CK R RS R RK/S RK RS R",
 76:"CK R RS/-/-/T T K/M -/K F -"
 };
 const SEC_LOVE=[["Intro",0],["A1",8],["Pre",14],["Ch",24],["Inter",34],["A2",42],["Pre",50],["Ch",58],["End",68]];
@@ -1104,7 +1104,7 @@ const LANES=["C","H","S","T","M","F","K","R"], NAMES=["크래시","하이햇","�
 let TOTAL=ORDER.length*4;
 
 const BARS0=JSON.parse(JSON.stringify(BARS));
-const barOk=str=>{if(typeof str!=="string")return false;const t=str.trim().split(/\s+/);return t.length===8&&t.every(x=>{const u=x.split("/");return [1,2,3,4,6,8,12].includes(u.length)&&u.every(y=>y==="-"||(y.length>0&&/^[CROHTMSFKXP]+$/.test(y)))})};
+const barOk=str=>{if(typeof str!=="string")return false;const t=str.trim().split(/\s+/);return t.length===8&&t.every(x=>{const u=x.split("/");return [1,2,3,4,6,8,12].includes(u.length)&&u.every(y=>y==="-"||(y.length>0&&/^[CROHTMSFK]+$/.test(y)))})};
 const normBar=str=>str.toUpperCase().trim().replace(/\s+/g," ");
 try{const sv=JSON.parse(localStorage.getItem(CHKEY)||"null");if(sv)for(const k in sv)if(BARS[k]!==undefined&&barOk(normBar(sv[k])))BARS[k]=normBar(sv[k])}catch(e){}
 const EVENTS=[];
@@ -1125,7 +1125,7 @@ rebuildEvents();
 const $=id=>document.getElementById(id);
 const css=getComputedStyle(document.documentElement);
 const COL={};LANES.forEach(l=>COL[l]=css.getPropertyValue("--"+l.toLowerCase()).trim());COL.O=COL.H;
-let LMAP={S:0,X:0,H:1,O:1,T:1,M:2,R:2,P:2,C:3,F:3};const laneOf=c=>LMAP[c];
+let LMAP={S:0,H:1,O:1,T:1,M:2,R:2,C:3,F:3};const laneOf=c=>LMAP[c];
 const LCOL=["S","H","M","F"],LNAME=["스네어","하이햇 · 탐1","라이드 · 탐2","크래시 · 플로어"];
 $("chips").innerHTML=SECTIONS.map((s,i)=>`<button data-i="${i}">${s[0]}</button>`).join("");
 const chipEls=[...$("chips").children], beatEls=[...$("beats").children];
@@ -1154,9 +1154,7 @@ const VOICE={
   R:t=>{nz(t,6500,.2,.22);tone(t,3200,3100,.08,.2,"triangle")},
   T:t=>tone(t,230,140,.8,.25),
   M:t=>tone(t,170,105,.8,.28),
-  F:t=>tone(t,115,70,.9,.34),
-  X:t=>{tone(t,1250,1150,.35,.045,"triangle");nz(t,2500,.18,.03)},   // 채 옆으로(크로스 스틱): 짧은 딱
-  P:t=>{nz(t,6500,.09,.18);tone(t,3200,3100,.035,.16,"triangle")}    // 라이드 살살
+  F:t=>tone(t,115,70,.9,.34)
 };
 function click(t,strong){tone(t,strong?1900:1400,strong?1900:1400,.35,.04,"square")}
 
@@ -1400,10 +1398,10 @@ function fit(){const r=cv.getBoundingClientRect(),d=LOW?LDPR():(window.devicePix
 window.addEventListener("resize",fit);fit();try{new ResizeObserver(fit).observe($("lanes"))}catch(e){}
 const parts=[];const glow={},noMotion=matchMedia('(prefers-reduced-motion:reduce)').matches;const pads={};LANES.forEach(l=>pads[l]=$("p-"+l));
 function flash(c){
-  const el=pads[{O:"H",X:"S",P:"R"}[c]||c];glow[c==="K"?"K":laneOf(c)]=performance.now();
+  const el=pads[c==="O"?"H":c];glow[c==="K"?"K":laneOf(c)]=performance.now();
   heat=Math.min(1,heat+.07);
   if(c==="K"&&!noMotion&&!LOW){const t=performance.now();for(let i=0;i<(LOW?7:14);i++)parts.push({li:0,e:i%2?1:-1,t,k:1,cym:false,w:i%4===0,sz:3+Math.random()*4,vx:(i%2?1:-1)*(-20-Math.random()*140),vy:-(60+Math.random()*200)})}
-  if(c!=="K"&&!noMotion&&!LOW){const li=laneOf(c),cym=c==="C"||c==="H"||c==="O"||c==="R"||c==="P",n=LOW?(cym?4:3):(cym?9:7),t=performance.now();
+  if(c!=="K"&&!noMotion&&!LOW){const li=laneOf(c),cym=c==="C"||c==="H"||c==="O"||c==="R",n=LOW?(cym?4:3):(cym?9:7),t=performance.now();
     for(let i=0;i<n;i++)parts.push({li,t,cym,w:i%2===0,sz:3.5+Math.random()*4.5,vx:(Math.random()-.5)*(cym?220:160),vy:-(150+Math.random()*(cym?260:200))})}
   if(c==="O"||c==="H")$("hatTxt").textContent=c==="O"?"오픈":"하이햇";
   el.classList.remove("hit");void el.getBoundingClientRect();el.classList.add("hit");
@@ -1448,7 +1446,7 @@ function mergeCfg(o){o=o&&o.settings?o.settings:o;if(!o||typeof o!=="object")ret
   const c=o.col||{};for(const k in DEF.col)CFG.col[k]=hex(c[k],CFG.col[k]);const ln=o.lane||{};for(const k in DEF.lane){const v=Math.round(+ln[k]);if(ln[k]!=null&&v>=0&&v<=3)CFG.lane[k]=v}return true}
 function applyCfg(save){
   WMUL=CFG.width||1;applyAngle(CFG.angle);
-  LMAP=Object.assign({},CFG.lane,{O:CFG.lane.H,X:CFG.lane.S,P:CFG.lane.R});
+  LMAP=Object.assign({},CFG.lane,{O:CFG.lane.H});
   document.querySelectorAll("#laneSel select").forEach(el=>el.value=CFG.lane[el.dataset.l]);
   for(const k in CFG.col)COL[k]=CFG.col[k];COL.O=COL.H;
   const st=document.documentElement.style;[["s","S"],["h","H"],["t","H"],["m","M"],["r","M"],["f","F"],["c","F"],["k","K"]].forEach(a=>st.setProperty("--"+a[0],CFG.col[a[1]]));
@@ -1668,7 +1666,7 @@ function micHitList(detected){
         for(const c of e.ins){
           const key=i+"_"+c;if(hitDone.has(key))continue;
           const d=Math.abs(e.t-p);
-          const ALT={O:"H",X:"S",P:"R"},exact=c===det||(ALT[c]||c)===(ALT[det]||det);
+          const exact=c===det||(det==="H"&&c==="O")||(det==="O"&&c==="H");
           const sameLane=(det==="K"&&c==="K")||(det!=="K"&&c!=="K"&&laneOf(c)===laneOf(det));
           if((exact||sameLane)&&(!best||d<best.d))best={i,c,key,d};
           if(!fallback||d<fallback.d)fallback={i,c,key,d};
@@ -1900,10 +1898,10 @@ function frame(){
       if(e.ins.includes("K")&&!(playMode==="play"&&hitDone.has(i+"_K"))){const h=Math.max(2,6*q.sc*CFG.kick);g.fillStyle=COL.K;g.fillRect(CX-q.hw,q.y-h/2,q.hw*2,h)}
       for(const c of e.ins){if(c==="K"||(playMode==="play"&&hitDone.has(i+"_"+c)))continue;
         const li=laneOf(c),x=lx(li,q.hw),y=q.y+archY(x,q.hw),w=q.hw/2*.86*GS,col=COL[LCOL[li]];
-        if(c==="C"||c==="H"||c==="O"||c==="R"||c==="P"){const blk=c==="O"||c==="P",ry=Math.max(2,w*.2);g.fillStyle=blk?"#000":col;g.beginPath();g.ellipse(x,y,w/2,ry,0,0,7);g.fill();
-          g.lineWidth=Math.max(1,1.5*q.sc);g.strokeStyle=blk?col:"#fff";g.stroke();
+        if(c==="C"||c==="H"||c==="O"||c==="R"){const ry=Math.max(2,w*.2);g.fillStyle=c==="O"?"#000":col;g.beginPath();g.ellipse(x,y,w/2,ry,0,0,7);g.fill();
+          g.lineWidth=Math.max(1,1.5*q.sc);g.strokeStyle=c==="O"?col:"#fff";g.stroke();
           g.fillStyle="#fff";g.beginPath();g.moveTo(x-w*.12,y);g.lineTo(x,y-ry*1.8);g.lineTo(x+w*.12,y);g.fill()}
-        else{const h=Math.max(3,w*.26);g.fillStyle=c==="X"?"#000":col;g.fillRect(x-w/2,y-h/2,w,h);g.lineWidth=Math.max(1,1.5*q.sc);g.strokeStyle=c==="X"?col:"#fff";g.strokeRect(x-w/2,y-h/2,w,h)}}
+        else{const h=Math.max(3,w*.26);g.fillStyle=col;g.fillRect(x-w/2,y-h/2,w,h);g.lineWidth=Math.max(1,1.5*q.sc);g.strokeStyle="#fff";g.strokeRect(x-w/2,y-h/2,w,h)}}
       continue}
     if(GT){
     if(e.ins.includes("K")&&!(playMode==="play"&&hitDone.has(i+"_K"))){ // RB3 킥 바: 살짝 아치형으로 휘어진 주황 튜브 + 양끝 레일 클램프 캡
@@ -1946,7 +1944,7 @@ function frame(){
         g.save();g.translate(x,q.y+sr*sf*.6);g.scale(1,sf);
         const sg=g.createRadialGradient(0,0,0,0,0,sr);sg.addColorStop(0,"rgba(0,0,0,.9)");sg.addColorStop(.75,"rgba(0,0,0,.7)");sg.addColorStop(1,"rgba(0,0,0,0)");
         g.fillStyle=sg;g.beginPath();g.arc(0,0,sr,0,7);g.fill();g.restore()}
-      if(c==="C"||c==="H"||c==="O"||c==="R"||c==="P"){ // RB3 프로 드럼 심벌 (초근접 픽셀 실측: 완만한 삿갓형 메탈릭 콘 + 반달형 전면 화이트 림 + 전면 U자 네온 아크)
+      if(c==="C"||c==="H"||c==="O"||c==="R"){ // RB3 프로 드럼 심벌 (초근접 픽셀 실측: 완만한 삿갓형 메탈릭 콘 + 반달형 전면 화이트 림 + 전면 U자 네온 아크)
         const rx=lw*.96*GS/2,ry=rx*Math.min(.75,Math.max(.15,.28+(ZS*DH/KK-.573)*.44)),cy=q.y; // 심벌 납작한 정도: 카메라 각도에 따라 계산(깊이와 무관하게 일정)
         // 1. 바닥 그림자
         g.fillStyle="rgba(0,0,0,.68)";g.beginPath();g.ellipse(x,cy+ry*.36,rx*1.03,ry*.95,0,0,7);g.fill();
@@ -1980,7 +1978,7 @@ function frame(){
         g.clip();
         // 바깥 어두운 유광 컬러 베이스
         const bodyG=g.createLinearGradient(x-bx,baseY,x+bx,baseY);
-        if(c==="O"||c==="P"){
+        if(c==="O"){
           bodyG.addColorStop(0,"#12131a");bodyG.addColorStop(.32,"#383b4a");bodyG.addColorStop(.52,"#181a22");bodyG.addColorStop(1,"#0c0d12");
         }else{
           bodyG.addColorStop(0,mix(col,"#08090d",.72));
@@ -1999,7 +1997,7 @@ function frame(){
         g.lineTo(x,peakY);
         g.closePath();
         const bellG=g.createLinearGradient(x-coneW*.75,baseY,x+coneW*.75,baseY);
-        if(c==="O"||c==="P"){
+        if(c==="O"){
           bellG.addColorStop(0,"#2a2d3a");bellG.addColorStop(.36,"#ffffff");bellG.addColorStop(.48,"#ffffff");bellG.addColorStop(.53,"#0b0c10");bellG.addColorStop(.82,"#5a6075");bellG.addColorStop(1,"#181a22");
         }else{
           bellG.addColorStop(0,mix(col,"#0a0b10",.55));
@@ -2043,7 +2041,6 @@ function frame(){
         g.closePath();
         g.clip("evenodd");g.beginPath();g.moveTo(x-bx*.68,baseY+by*.18);g.lineTo(x,peakY);g.lineTo(x+bx*.68,baseY+by*.18);g.lineWidth=1.2;g.strokeStyle="rgba(0,0,0,.78)";g.stroke();g.restore();
       }else{ // RB3 북 젬 (스샷 100% 동일: 두꺼운 흰색 하부 베젤 + 볼록한 가로 실린더 바 + 양끝 둥근 다크 크롬 캡)
-        const dcol=c==="X"?"#17181f":col; // 크로스 스틱은 검정(오픈 하이햇처럼)
         const gw=lw*.92*GS,gh=gw*(.26+.06*TN),cr=gh*.32,y0=q.y-gh*.58,ix=x-gw/2,iy=y0,iw=gw,ih=gh;
         // 1. 바닥 그림자
         g.fillStyle="rgba(0,0,0,.72)";rr(ix-1,iy+ih*.22,iw+2,ih*.98,cr);g.fill(); // 흰 판 바로 밑에 딱 붙게
@@ -2057,12 +2054,12 @@ function frame(){
         g.save();rr(ix,iy,iw,ih*.92,cr*.88);g.clip();
         // 컬러 실린더 (위쪽 짙은 톤 → 아래쪽 밝은 네온 스펙큘러 띠 → 바닥 그림자)
         const cylG=g.createLinearGradient(0,iy,0,iy+ih*.92);
-        cylG.addColorStop(0,mix(dcol,"#000000",.62));
-        cylG.addColorStop(.22,mix(dcol,"#000000",.22));
-        cylG.addColorStop(.52,dcol);
-        cylG.addColorStop(.72,mix(dcol,"#ffffff",.78));
-        cylG.addColorStop(.84,dcol);
-        cylG.addColorStop(1,mix(dcol,"#000000",.55));
+        cylG.addColorStop(0,mix(col,"#000000",.62));
+        cylG.addColorStop(.22,mix(col,"#000000",.22));
+        cylG.addColorStop(.52,col);
+        cylG.addColorStop(.72,mix(col,"#ffffff",.78));
+        cylG.addColorStop(.84,col);
+        cylG.addColorStop(1,mix(col,"#000000",.55));
         g.fillStyle=cylG;g.fillRect(ix,iy,iw,ih*.92);
         // 실린더 좌우 가장자리 입체 비네팅
         const sideG=g.createLinearGradient(ix+capW,0,ix+iw-capW,0);
@@ -2146,9 +2143,9 @@ function frame(){
   requestAnimationFrame(frame);
 }
 // ── 채보 편집기: 하이웨이처럼 위에서 아래로 흐르는 세로 롤 + 그리드·퀀타이즈
-const INSORD="CRPOHTMSXFK",ELANES=[["S","스네어"],["X","사이드"],["P","라이드 약"],["H","하이햇"],["O","오픈햇"],["T","탐1"],["R","라이드"],["M","탐2"],["C","크래시"],["F","플로어"],["K","킥"]];
+const INSORD="CROHTMSFK",ELANES=[["S","스네어"],["H","하이햇"],["O","오픈햇"],["T","탐1"],["R","라이드"],["M","탐2"],["C","크래시"],["F","플로어"],["K","킥"]];
 // 하이웨이랑 같은 4칸. 칸마다 넣을 악기를 아래에서 고름
-const RL=[["S","X"],["H","O","T"],["R","P","M"],["C","F"]],INM={S:"스네어",X:"사이드",P:"라이드 약",H:"하이햇",O:"오픈",T:"탐1",R:"라이드",M:"탐2",C:"크래시",F:"플로어",K:"킥"};
+const RL=[["S"],["H","O","T"],["R","M"],["C","F"]],INM={S:"스네어",H:"하이햇",O:"오픈",T:"탐1",R:"라이드",M:"탐2",C:"크래시",F:"플로어",K:"킥"};
 let laneSel=[0,0,0,0];try{const v=JSON.parse(localStorage.getItem("drumLaneSel")||"null");if(Array.isArray(v)&&v.length===4)laneSel=v.map((x,i)=>Math.max(0,Math.min(RL[i].length-1,x|0)))}catch(e){}
 const GRIDS=[["1/4",1],["1/8",.5],["1/16",.25],["1/32",.125],["셋잇단 8",1/3],["셋잇단 16",1/6]];
 let cb=1,clip=null,gridI=1,PPB=90,view=0,phKey="",chFollowOn=true,lastCtl="",lastLbl="",rollW=0,rollH=0,hover=null,drag=null,toastT=0;
@@ -2191,7 +2188,7 @@ const geo=()=>{const RW=Math.min(60,Math.max(42,rollW*.07)),HH=116,lw0=(rollW-RW
 const yOf=(ab,G)=>G.base-(ab-view)*PPB;
 function rr2(g,x,y,w,h,r){r=Math.min(r,h/2,w/2);g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
 const sl3=(g,im,cx,cy,x,y,w,h,cw)=>{g.drawImage(im,cx,cy+4,24,104,x,y,cw,h);g.drawImage(im,cx+24,cy+4,82,104,x+cw,y,w-cw*2,h);g.drawImage(im,cx+106,cy+4,22,104,x+w-cw,y,cw,h)};
-function gemDrum(g,c,x,y,w,h){const li=laneOf(c),[ccx,ccy]=CELLS[li],col=c==="X"?"#17181f":COL[LCOL[li]],r=h*.34;
+function gemDrum(g,c,x,y,w,h){const li=laneOf(c),[ccx,ccy]=CELLS[li],col=COL[LCOL[li]],r=h*.34;
   g.fillStyle="rgba(0,0,0,.5)";rr2(g,x-w/2,y-h/2+h*.3,w,h,r);g.fill();
   g.fillStyle="#c5c9d8";rr2(g,x-w/2,y-h/2+h*.16,w,h,r);g.fill();
   g.fillStyle="#f4f6fc";rr2(g,x-w/2,y-h/2,w,h,r);g.fill();
@@ -2203,11 +2200,11 @@ function gemDrum(g,c,x,y,w,h){const li=laneOf(c),[ccx,ccy]=CELLS[li],col=c==="X"
 function gemCym(g,c,x,y,w,h){const li=laneOf(c),col=COL[LCOL[li]],sh=SH[li],rx=w/2,ry=h/2,el=(cy,a,b)=>{g.beginPath();g.ellipse(x,cy,a,b,0,0,7)};
   g.fillStyle="rgba(0,0,0,.55)";el(y+ry*.55,rx,ry);g.fill();g.fillStyle="#8e92a8";el(y+ry*.28,rx,ry);g.fill();g.fillStyle="#fff";el(y,rx,ry);g.fill();
   g.lineWidth=1;g.strokeStyle="rgba(0,0,0,.55)";g.stroke();
-  g.save();el(y-ry*.08,rx*.85,ry*.78);g.fillStyle=c==="O"||c==="P"?"#0c0b12":col;g.fill();g.clip();
-  if(IMG.cym){const[ccx,ccy]=c==="O"||c==="P"?[0,384]:CELLS[li];g.globalAlpha*=.85;g.drawImage(IMG.cym,ccx+36,ccy+18,56,56,x-rx*.85,y-ry*.86,rx*1.7,ry*1.56)}g.restore();
-  if(c==="O"||c==="P"){el(y-ry*.08,rx*.85,ry*.78);g.lineWidth=Math.max(1.5,ry*.34);g.strokeStyle=col;g.stroke()}
+  g.save();el(y-ry*.08,rx*.85,ry*.78);g.fillStyle=c==="O"?"#0c0b12":col;g.fill();g.clip();
+  if(IMG.cym){const[ccx,ccy]=c==="O"?[0,384]:CELLS[li];g.globalAlpha*=.85;g.drawImage(IMG.cym,ccx+36,ccy+18,56,56,x-rx*.85,y-ry*.86,rx*1.7,ry*1.56)}g.restore();
+  if(c==="O"){el(y-ry*.08,rx*.85,ry*.78);g.lineWidth=Math.max(1.5,ry*.34);g.strokeStyle=col;g.stroke()}
   const by=y-ry*.05,bw=rx*.34,py=y-ry*1.75;g.fillStyle=col;g.beginPath();g.ellipse(x,by,bw,ry*.3,0,0,7);g.fill();
-  g.fillStyle=c==="O"||c==="P"?col:sh.l;g.beginPath();g.moveTo(x-bw,by);g.lineTo(x,py);g.lineTo(x,by+ry*.3);g.closePath();g.fill();
+  g.fillStyle=c==="O"?col:sh.l;g.beginPath();g.moveTo(x-bw,by);g.lineTo(x,py);g.lineTo(x,by+ry*.3);g.closePath();g.fill();
   g.fillStyle=sh.d1;g.beginPath();g.moveTo(x+bw,by);g.lineTo(x,py);g.lineTo(x,by+ry*.3);g.closePath();g.fill()}
 function gemKick(g,x0,x1,y,h){const w=x1-x0;g.fillStyle="rgba(0,0,0,.45)";rr2(g,x0,y-h/2+h*.45,w,h*.8,h*.3);g.fill();
   g.save();rr2(g,x0,y-h/2,w,h,h*.3);g.fillStyle=COL.K;g.fill();g.clip();if(IMG.prism)sl3(g,IMG.prism,128,0,x0,y-h/2,w,h,h*1.4);
@@ -2215,7 +2212,7 @@ function gemKick(g,x0,x1,y,h){const w=x1-x0;g.fillStyle="rgba(0,0,0,.45)";rr2(g,
   g.fillStyle=kl;g.fillRect(x0+h*1.25,y-h/2,w-h*2.5,h);g.restore();rr2(g,x0,y-h/2,w,h,h*.3);g.lineWidth=1.2;g.strokeStyle="rgba(50,15,0,.9)";g.stroke()}
 function gemAt(g,c,G,y,a){const h=Math.max(8,Math.min(G.lw*.26,PPB*.24,20));g.globalAlpha=a;
   if(c==="K")gemKick(g,G.kx+3,G.rx-3,y,Math.max(5,h*.55));
-  else{const li=laneOf(c),x=G.lx+li*G.lw+G.lw/2;if("HCROP".includes(c))gemCym(g,c,x,y,G.lw*.8,h*1.05);else gemDrum(g,c,x,y,G.lw*.9,h)}
+  else{const li=laneOf(c),x=G.lx+li*G.lw+G.lw/2;if("HCRO".includes(c))gemCym(g,c,x,y,G.lw*.8,h*1.05);else gemDrum(g,c,x,y,G.lw*.9,h)}
   g.globalAlpha=1}
 function drawRoll(){
   if(!rollW)rollFit();const G=geo(),W=rollW,H=rollH,now=performance.now(),p=playing||counting?cur():pos;
@@ -2686,7 +2683,7 @@ const SMPSRC={"K": "data:audio/wav;base64,UklGRtRSAABXQVZFZm10IBAAAAABAAEARKwAAI
   // 지금 박 → 악보 마디 (연습 모드처럼 순서를 바꿔도 ORDER 값이 원래 마디 번호)
   const BI=p=>{const v=Math.max(0,Math.min(ORDER.length-1,Math.floor(Math.max(p,0)/4)));return Math.max(0,Math.min(SD.bars.length-1,ORDER[v]-1))};
   // 색 악보: 우리 채보 음표 자리에 있는 악보 잉크를 트랙 색으로 칠한 줄 이미지 (그 줄 마디 채보가 바뀌면 다시 만듦)
-  const cim=new Map(),YP={C:-1,H:-.5,O:-.5,R:0,P:0,T:.5,M:1,S:1.5,X:1.5,F:2.5,K:3.5};let cimV=0;
+  const cim=new Map(),YP={C:-1,H:-.5,O:-.5,R:0,T:.5,M:1,S:1.5,F:2.5,K:3.5};let cimV=0;
   const CIM=li=>{const own=SONG_ID==="love"?"love":CHART==="new"?"nw":CHART==="orig"?"pdf":"",im=IM[li];
     if(own!==setK||!im.naturalWidth)return im;   // 처음 악보는 PDF 악보랑 마디가 안 맞아서 색 안 칠함
     const ids=[];SD.bars.forEach((b,i)=>{if(b[0]===li)ids.push(i)});const sig=ids.map(i=>BARS[i+1]).join("|"),ck=setK+li;
