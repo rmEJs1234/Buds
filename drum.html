@@ -1711,9 +1711,10 @@ function frame(){
     const sh=g.createLinearGradient(0,PY,0,PY+22*s);sh.addColorStop(0,"rgba(0,0,0,0)");sh.addColorStop(1,"rgba(0,0,0,0)");g.fillStyle=sh;g.fillRect(0,PY,W,22*s);
     g.restore();
   }
-  const tnow0=performance.now(),ku0=(tnow0-(glow.K||0))/160;
-  const kEase=(!noMotion&&ku0>=0&&ku0<1)?(ku0<.15?Math.sin(ku0/.15*Math.PI/2):Math.pow(1-(ku0-.15)/.85,2.6)):0;
-  const kScale=1+kEase*.007,kDy=kEase*7.5;
+  // 킥 반동: 빠르게 눌렸다가 꺾임 없이 부드럽게 돌아옴 (꼭대기·끝 둘 다 기울기 0)
+  const tnow0=performance.now(),ku0=(tnow0-(glow.K||0))/240;
+  const kEase=(!noMotion&&ku0>=0&&ku0<1)?(ku0<.16?Math.sin(ku0/.16*Math.PI/2):Math.pow(Math.cos((ku0-.16)/.84*Math.PI/2),2)):0;
+  const kScale=1+kEase*.004,kDy=kEase*5;
   g.setTransform(dpr*s*kScale,0,0,dpr*s*kScale,dpr*(ox-CX*s*(kScale-1)),dpr*(oy+kDy*s-VH*s*(kScale-1)*.5));g.imageSmoothingEnabled=true;g.imageSmoothingQuality="high";
   const pj=z=>{const d=1/(1/DH+Math.max(-1,z)*ZS);return{y:VY+d,hw:d*KK,sc:d/DH}};
   const hit=pj(0),hitY=hit.y,HW=hit.hw,top=pj(ZMAX),bot={y:VH+4,hw:(VH+4-VY)*KK};
