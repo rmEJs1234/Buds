@@ -2826,6 +2826,12 @@ body.pad .seek{display:none!important}
 body.pad:has(#sheet:not([hidden])) #sheet{bottom:calc(66px + env(safe-area-inset-bottom))}
 body.pad:has(#sheet:not([hidden])) #dock{z-index:10000}
 body.pad:has(#sheet:not([hidden])) .drawer{z-index:10001!important}
+body.pad #sheet .shbar{top:auto!important;right:auto!important;left:50%;bottom:12px;transform:translateX(-50%);padding:6px;gap:6px!important;border-radius:16px;background:#1C1C1E;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 0 0 1px rgba(255,255,255,.05),0 16px 32px -10px #000;transition:opacity .3s var(--ease),transform .35s var(--spring)!important}
+body.pad #sheet .shbar.hide{transform:translate(-50%,14px) scale(.96)}
+body.pad #sheet #shPlay{display:none}
+body.pad #sheet .shbar button{height:36px!important;border-radius:11px!important;background:#2C2C2E!important;font:700 13px var(--body)!important}
+body.pad #sheet #shInfo{padding:0 8px 0 6px;color:#98989F!important;font:700 13px var(--num)!important}
 
 body.pad .hud{top:auto!important;bottom:86px!important;left:20px!important}
 body.pad .drawer .grp.main,body.pad .drawer .grp.rate{display:none!important}
@@ -2939,6 +2945,16 @@ body.pad #audDiag{grid-column:1/-1;margin-top:4px!important}
     pos=Math.max(0,Math.min(TOTAL-.01,p+sec*BPM/60));sbAt=pos;vi=ai=firstFrom(pos);if(a)play()};window.__skip=skip;
   addEventListener("keydown",e=>{if((e.key!=="ArrowLeft"&&e.key!=="ArrowRight")||e.metaKey||e.ctrlKey||e.altKey||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||!$("chartEd").hidden)return;
     e.preventDefault();skip(e.key==="ArrowRight"?5:-5)});
+  // 가로 화면: 구간 칩이 오른쪽 버튼들(직접 플레이면 마이크 버튼까지)을 덮지 않게 남는 자리에만 놓음
+  setTimeout(()=>{if(document.body.classList.contains("pad")){const ch=$("chips"),hd=document.querySelector("header");
+    const place=()=>{ch.style.left=ch.style.right=ch.style.transform=ch.style.maxWidth="";const r=ch.getBoundingClientRect();if(r.top>40)return;  // 세로는 둘째 줄이라 그대로
+      const L=$("ldPill").getBoundingClientRect().right+12,R=[...hd.children].filter(x=>x.offsetParent&&x!==$("songH")&&x!==$("ldPill")).reduce((m,x)=>Math.min(m,x.getBoundingClientRect().left),innerWidth)-12;
+      const w=Math.min(ch.scrollWidth,R-L);ch.style.transform="none";ch.style.maxWidth=w+"px";ch.style.left=Math.max(L,Math.min((innerWidth-w)/2,R-w))+"px"};
+    place();addEventListener("resize",()=>setTimeout(place,60));new MutationObserver(()=>setTimeout(place,0)).observe(hd,{subtree:true,attributes:true,childList:true,characterData:true})}},0);  // 독 만드는 스크립트(pad 표시)가 뒤에 있어서 한 박자 늦게
+  // 위쪽 '자동/직접 플레이' 버튼: 누르면 바뀜 (data-mode 붙어 있어서 아래 모드 버튼 처리에 onclick이 덮여 있었음)
+  const mp=$("modePill");if(mp)mp.onclick=()=>setPlayMode(playMode==="play"?"auto":"play");
+  // ⋯ 메뉴의 '플레이 방식'은 위 버튼이랑 겹쳐서 뺌
+  const pm=document.querySelector('.drawer [data-mode="auto"]');if(pm)pm.closest(".grp").style.setProperty("display","none","important");
   // 준비 전 재생: 막고 기다렸다가 자동 재생 (한 번 더 누르면 취소)
   document.addEventListener("click",e=>{if(!e.target.closest||!e.target.closest("#play"))return;if(playing||counting||ready()||!au)return;
     e.stopImmediatePropagation();e.preventDefault();want=!want;initAudio();if(ctx&&ctx.state!=="running"){const r=ctx.resume();if(r&&r.catch)r.catch(()=>{})}},true);
