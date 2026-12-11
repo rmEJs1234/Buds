@@ -1240,14 +1240,18 @@ document.querySelectorAll("[data-nudge]").forEach(b=>b.onclick=()=>{
   if(WA.on)waStart(raw());else if(au&&playing&&!hold){anchorPos=audioBeat();anchorTime=now()}
 });
 function waDecode(blob,slot){try{initAudio();if(!ctx)return;blob.arrayBuffer().then(ab=>new Promise((res,rej)=>ctx.decodeAudioData(ab,res,rej))).then(buf=>{WA[slot]=buf}).catch(()=>{})}catch(e){}}
-function useWA(){return !!ctx&&rate===1&&!!WA.b1&&(!au2||!!WA.b2)&&(!ndOn||!!WA.b3)}
+// 느린 속도용으로 늘려둔 버퍼(음 높이 그대로). 켜져 있는 트랙만 늘림
+const stNeed=()=>[drmOn&&"b1",vocOn&&(ndOn?"b3":"b2")].filter(Boolean);
+const stOK=()=>rate===1||!!(WA.st&&WA.st.r===rate&&stNeed().every(k=>WA.st[k]));
+function waBufs(){const S=rate!==1&&WA.st&&WA.st.r===rate?WA.st:null;return{b1:S?S.b1:WA.b1,bv:S?(ndOn?S.b3:S.b2):(ndOn&&WA.b3?WA.b3:WA.b2),pr:S?1:rate,os:S?1/rate:1}}
+function useWA(){return !!ctx&&!!WA.b1&&(!au2||!!WA.b2)&&(!ndOn||!!WA.b3)&&stOK()}
 function waGains(){if(!ctx)return;if(!WA.g1){WA.g1=ctx.createGain();WA.g1.connect(ctx.destination);WA.g2=ctx.createGain();WA.g2.connect(ctx.destination)}
   WA.g1.gain.value=drmOn?1:0;WA.g2.gain.value=vocOn?.85:0}
 function waStop(){[WA.s1,WA.s2].forEach(x=>{if(x){try{x.stop()}catch(e){}try{x.disconnect()}catch(e){}}});WA.s1=WA.s2=null;WA.on=false}
 function waStart(p){waStop();waGains();if(au)au.pause();if(au2)au2.pause();
-  const T=ctx.currentTime+.08,t=p/BPS+off();
-  const mk=(buf,g)=>{if(!buf)return null;const x=ctx.createBufferSource();x.buffer=buf;x.connect(g);x.onended=()=>{if(WA.on&&playing&&WA.s1===x&&cur()>TOTAL-8){pause();pos=0;vi=ai=0}};if(t>=0)x.start(T,t);else x.start(T-t,0);return x};
-  WA.s1=mk(WA.b1,WA.g1);WA.s2=mk(ndOn&&WA.b3?WA.b3:WA.b2,WA.g2);WA.on=true;hold=false;pos=p;anchorPos=p;anchorTime=T;nextClick=Math.ceil(p-1e-6)}
+  const B=waBufs(),T=ctx.currentTime+.08,t=(p/BPS+off())*B.os;
+  const mk=(buf,g)=>{if(!buf)return null;const x=ctx.createBufferSource();x.buffer=buf;x.playbackRate.value=B.pr;x.connect(g);x.onended=()=>{if(WA.on&&playing&&(WA.s1||WA.s2)===x&&cur()>TOTAL-8){pause();pos=0;vi=ai=0}};if(t>=0)x.start(T,t);else x.start(T-t/B.pr,0);return x};
+  WA.s1=mk(B.b1,WA.g1);WA.s2=mk(B.bv,WA.g2);WA.on=true;hold=false;pos=p;anchorPos=p;anchorTime=T;nextClick=Math.ceil(p-1e-6)}
 const b64blob=str=>{const bin=atob(str),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new Blob([u],{type:"audio/mpeg"})};
 let ndOn=false,vocBlob=null,ndBlob=null;
 function setNoDrum(blob){ndBlob=blob;WA.b3=null;$("ndBtn").hidden=false}
@@ -2740,10 +2744,10 @@ document.addEventListener("visibilitychange",()=>{
     if(!anc){anc=[anchorTime,anchorPos,rate];waGains()}
     const tn=ctx.currentTime,k0=Math.max(0,Math.floor(raw()/4));
     for(let k=k0;k<=k0+1&&k<ORDER.length;k++){if(segs.has(k))continue;const T=timeOf(k*4);if(T>tn+.35)break;
-      const d=4/BPS/rate,e=T+d;let st=T,o=(ORDER[k]-1)*4/BPS+off();
-      if(st<tn){o+=(tn-st)*rate;st=tn}if(o<0){st-=o/rate;o=0}
-      const ns=[];if(e>st+.03)[[WA.b1,WA.g1],[ndOn&&WA.b3?WA.b3:WA.b2,WA.g2]].forEach(([buf,g])=>{if(!buf||!g)return;
-        const s=ctx.createBufferSource(),f=ctx.createGain();s.buffer=buf;s.playbackRate.value=rate;
+      const B=waBufs(),d=4/BPS/rate,e=T+d;let st=T,o=((ORDER[k]-1)*4/BPS+off())*B.os;
+      if(st<tn){o+=(tn-st)*B.pr;st=tn}if(o<0){st-=o/B.pr;o=0}
+      const ns=[];if(e>st+.03)[[B.b1,WA.g1],[B.bv,WA.g2]].forEach(([buf,g])=>{if(!buf||!g)return;
+        const s=ctx.createBufferSource(),f=ctx.createGain();s.buffer=buf;s.playbackRate.value=B.pr;
         // 마디 이음새 딸깍 소리 안 나게 앞뒤 5ms 페이드
         f.gain.setValueAtTime(0,st);f.gain.linearRampToValueAtTime(1,st+.005);f.gain.setValueAtTime(1,e-.006);f.gain.linearRampToValueAtTime(0,e);
         s.connect(f);f.connect(g);s.start(st,o);s.stop(e+.01);ns.push(s)});
@@ -2809,12 +2813,16 @@ body.prac #chips,body.prac .lyr,body.prac #sMarks{visibility:hidden}
 
 /* ── 아이패드: 아래 독 하나에 재생·위치·속도·반복, 나머지는 ⋯ */
 body.pad .seek{display:none!important}
-body.pad .hud{top:auto!important;bottom:96px!important;left:20px!important}
+body.pad .lanes{bottom:calc(30px + env(safe-area-inset-bottom))!important}
+body.pad .hud{top:auto!important;bottom:84px!important;left:20px!important}
 body.pad .drawer .grp.main,body.pad .drawer .grp.rate{display:none!important}
-#dock{position:fixed;z-index:9;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));width:min(1060px,calc(100vw - 24px));height:64px;
-  display:flex;align-items:center;gap:10px;padding:0 10px;border-radius:22px;background:#1C1C1E;
+#dock{position:fixed;z-index:9;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));width:min(1060px,calc(100vw - 24px));
+  display:flex;flex-direction:column;gap:2px;padding:4px 10px 8px;border-radius:22px;background:#1C1C1E;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 0 0 1px rgba(255,255,255,.05),0 20px 40px -12px #000;font-variant-numeric:tabular-nums}
-#dock>button,#dock .seg button{font:700 13px var(--body)!important;border:0!important;cursor:pointer}
+#dock .drow1,#dock .drow2{display:flex;align-items:center;gap:10px;width:100%}
+#dock .drow1{height:28px;padding:0 4px}
+#dock .dgap{flex:1}
+#dock button,#dock .seg button{font:700 13px var(--body)!important;border:0!important;cursor:pointer}
 #dock #rew,#dock #ctlTog{flex:none;width:44px!important;height:44px!important;border-radius:14px!important;background:#2C2C2E!important;color:#fff!important;box-shadow:none!important;font-size:16px!important;transform:none!important;padding:0!important}
 #dock #ctlTog[aria-expanded=true]{background:var(--gb)!important;color:#000!important}
 #dock #play{flex:none;width:64px!important;min-width:0!important;height:44px!important;min-height:0!important;border-radius:14px;padding:0;font-size:0;color:transparent;background:var(--gb) 55% 50%/18px no-repeat;box-shadow:var(--gup);
@@ -2826,15 +2834,15 @@ body.pad .drawer .grp.main,body.pad .drawer .grp.rate{display:none!important}
 #dock .dhud .hbar b{font:800 24px/1 var(--num)!important;min-width:34px;color:#fff}
 #dock .dhud .htempo{font:700 12px var(--num)!important;color:var(--sub)!important;display:flex;gap:4px;align-items:center}
 #dock .dhud .hbeats{display:flex;gap:4px;margin:0!important}
-#dock>span{flex:none;font:700 12px var(--num);color:var(--sub);min-width:32px;text-align:center}
-#dock #sbar{flex:1 1 auto;min-width:120px}
+#dock .drow1>span{flex:none;font:700 12px var(--num);color:var(--sub);min-width:32px;text-align:center}
+#dock #sbar{flex:1 1 auto;min-width:0}
 #dock .seg{flex:none;display:flex;gap:2px;padding:3px!important;border-radius:14px!important;background:#111112!important;box-shadow:none!important}
 #dock .seg button{height:38px;min-height:0!important;padding:0 10px!important;border-radius:11px!important;background:transparent!important;color:#98989F!important;box-shadow:none!important}
 #dock .seg button[aria-pressed=true]{background:#3A3A3C!important;color:#fff!important}
 #dock #loop{flex:none;height:44px;padding:0 14px;border-radius:14px;background:#2C2C2E;color:#fff;box-shadow:none}
 #dock #loop[aria-pressed=true]{background:var(--gb);color:#000;box-shadow:var(--gup)}
 /* ⋯ 메뉴: 독 바로 위 카드, 구역별로 칸 맞춰 정렬 */
-body.pad .drawer{left:50%!important;right:auto!important;transform:translateX(-50%)!important;bottom:calc(86px + env(safe-area-inset-bottom))!important;width:min(860px,calc(100vw - 24px))!important;max-height:62dvh!important;padding:18px!important}
+body.pad .drawer{left:50%!important;right:auto!important;transform:translateX(-50%)!important;bottom:calc(106px + env(safe-area-inset-bottom))!important;width:min(860px,calc(100vw - 24px))!important;max-height:58dvh!important;padding:18px!important}
 body.pad.noctl .drawer{transform:translate(-50%,18px) scale(.97)!important}
 body.pad .drawer .ctrl{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 18px!important}
 body.pad .drawer .grp{min-width:0}
@@ -2850,28 +2858,45 @@ body.pad .drawer .row button{height:42px;min-width:0;padding:0 6px!important;fon
   body.pad .drawer .ctrl{grid-template-columns:repeat(2,minmax(0,1fr))}
   body.pad .drawer .grp .row,body.pad .drawer .grp.tools .row{grid-template-columns:repeat(4,minmax(0,1fr))!important}
   #dock .dhud .htempo,#dock .dhud .hbeats,#dock .dhud .hl{display:none}
-  #dock{gap:8px}
+  #dock .drow2{gap:8px}
   #dock .seg button{padding:0 8px!important}
 }
 </style>
 <script>
 // 노래 로딩 표시: 받는 중 % → 준비 중(디코딩) → 준비 완료. 누르면 다시 불러옴. 준비 전에 재생 누르면 다 되면 재생
 (()=>{
+  const ST=window.__ST={busy:false,prog:0};
   const pill=document.createElement("button");pill.id="ldPill";pill.innerHTML='<i></i><span id="ldTx">불러오는 중</span>';
   $("songH").after(pill);
-  const ready=()=>!!(WA.b1&&(!au2||WA.b2)&&(!ndOn||WA.b3));  // 연습 모드는 au를 잠깐 비워서 디코딩된 소리만 봄
+  const ready=()=>!!(WA.b1&&(!au2||WA.b2)&&(!ndOn||WA.b3))&&stOK();  // 연습 모드는 au를 잠깐 비워서 디코딩된 소리만 봄
   let st="",since=performance.now(),want=false;
   const set=(s,t)=>{if(pill.dataset.st!==s)pill.dataset.st=s;if($("ldTx").textContent!==t)$("ldTx").textContent=t};
   (function tick(){
     const L=window.__LDP||{},ks=Object.keys(L),g=ks.reduce((a,k)=>a+L[k].g,0),tt=ks.reduce((a,k)=>a+L[k].t,0);
     if(ready()){if(st!=="ok"){st="ok";if(want){want=false;setTimeout(()=>$("play").click(),60)}}set("ok",want?"재생할게":"준비 완료")}
+    else if(WA.b1&&(!au2||WA.b2)&&(!ndOn||WA.b3)){st="slow";if(!ST.busy)ensureSt();set("dec","느린 속도 준비 중 "+Math.round(ST.prog*100)+"%")}
     else if(!au&&!WA.b1){st="dl";set("dl",tt?"받는 중 "+Math.min(99,Math.round(g/tt*100))+"%":"불러오는 중");if(performance.now()-since>30000)set("bad","실패 · 눌러서 다시")}
     else{if(st!=="dec"){st="dec";since=performance.now()}
       set(performance.now()-since>25000?"bad":"dec",performance.now()-since>25000?"실패 · 눌러서 다시":want?"끝나면 바로 재생":"준비 중…")}
     setTimeout(tick,250)})();
+  // 50·75% 속도용: 음 높이 안 바뀌게 늘린 버퍼를 워커에서 만듦 (WSOLA). 지금 속도 것만 들고 있음(메모리)
+  let wk=null;
+  const WSRC='onmessage=e=>{const{ch,r}=e.data,C=ch.length,len=ch[0].length,N=2048,Hs=1024,Ha=Hs*r,TOL=512,D=8,L=Hs;\n  const w=new Float32Array(N);for(let i=0;i<N;i++)w[i]=.5-.5*Math.cos(2*Math.PI*i/N);\n  const mono=new Float32Array(len);for(let c=0;c<C;c++){const a=ch[c];for(let i=0;i<len;i++)mono[i]+=a[i]}\n  const ml=Math.floor(len/D),md=new Float32Array(ml);for(let i=0;i<ml;i++)md[i]=mono[i*D];\n  const F=Math.max(1,Math.floor((len-N-TOL)/Ha)),out=[];for(let c=0;c<C;c++)out.push(new Float32Array(F*Hs+N));\n  let pk=0;\n  for(let j=0;j<F;j++){const a=Math.round(j*Ha);let best=Math.min(a,len-N);\n    if(j>0){const nat=pk+Hs,lo=Math.max(0,a-TOL),hi=Math.min(len-N,a+TOL),nl=L/D,nb=Math.floor(nat/D);\n      // 1차: 8배 줄인 소리로 대충 제일 비슷한 자리 → 2차: 원래 소리로 ±8샘플 다듬기 (WSOLA)\n      let bs=-Infinity,bd=lo;\n      for(let x=Math.ceil(lo/D),xe=Math.floor(hi/D);x<=xe;x++){let s=0;for(let i=0;i<nl;i++)s+=md[x+i]*md[nb+i];if(s>bs){bs=s;bd=x*D}}\n      bs=-Infinity;best=bd;\n      for(let x=Math.max(lo,bd-D),xe=Math.min(hi,bd+D);x<=xe;x++){let s=0;for(let i=0;i<L;i+=2)s+=mono[x+i]*mono[nat+i];if(s>bs){bs=s;best=x}}}\n    const o=j*Hs;for(let c=0;c<C;c++){const src=ch[c],dst=out[c];for(let i=0;i<N;i++)dst[o+i]+=src[best+i]*w[i]}\n    pk=best;if(j%1500===0)postMessage({p:j/F})}\n  postMessage({out},out.map(a=>a.buffer))};';
+  const stretch=(buf,r,onp)=>new Promise(res=>{wk=wk||new Worker(URL.createObjectURL(new Blob([WSRC],{type:"text/javascript"})));
+    const ch=[];for(let c=0;c<buf.numberOfChannels;c++)ch.push(buf.getChannelData(c).slice());
+    wk.onmessage=e=>{if(e.data.p!=null){onp(e.data.p);return}const o=e.data.out,b=ctx.createBuffer(o.length,o[0].length,buf.sampleRate);o.forEach((a,c)=>b.getChannelData(c).set(a));res(b)};
+    wk.postMessage({ch,r},ch.map(a=>a.buffer))});
+  async function ensureSt(){if(ST.busy||rate===1||!ctx)return;const r=rate;if(!WA.st||WA.st.r!==r)WA.st={r};
+    const need=stNeed().filter(k=>!WA.st[k]&&WA[k]);if(!need.length)return;ST.busy=true;
+    try{for(let i=0;i<need.length;i++){const k=need[i],b=await stretch(WA[k],r,p=>ST.prog=(i+p)/need.length);if(WA.st&&WA.st.r===r)WA.st[k]=b;else break}}catch(_){}finally{ST.busy=false;ST.prog=0}
+    if(playing&&WA.on&&stOK())waStart(raw())}
+  // 느린 속도로 바꿨는데 아직 준비 전이면 멈추고 준비되면 이어서 / 트랙 켜고 끄면 그 트랙도 늘림
+  document.querySelectorAll("[data-rate]").forEach(b=>b.addEventListener("click",()=>{initAudio();if(ctx&&ctx.state!=="running")ctx.resume();
+    if(rate!==1&&!stOK()&&(playing||counting)){pause();want=true}}));
+  ["drmBtn","vocBtn","ndBtn"].forEach(id=>$(id).addEventListener("click",()=>{if(rate!==1)ensureSt()}));
   // 다시 불러오기: 받은 파일은 그대로 두고 소리 데이터만 다시 만듦. 파일 자체가 없으면 새로고침
   pill.onclick=()=>{if(playing||counting||(window.__prac&&__prac.on))return;if(!au){location.reload();return}
-    if(ready()){WA.b1=WA.b2=WA.b3=null}
+    if(ready()){WA.b1=WA.b2=WA.b3=WA.st=null}
     since=performance.now();st="dec";
     fetch(au.src).then(r=>r.blob()).then(b=>{if(!WA.b1)waDecode(b,"b1")}).catch(()=>{});
     if(au2&&vocBlob&&!WA.b2)waDecode(vocBlob,"b2");if(ndOn&&ndBlob&&!WA.b3)waDecode(ndBlob,"b3")};
@@ -2890,8 +2915,10 @@ body.pad .drawer .row button{height:42px;min-width:0;padding:0 6px!important;fon
   const dock=document.createElement("div");dock.id="dock";
   const hud=document.createElement("div");hud.className="dhud";["hbar","htempo","hbeats"].forEach(c=>{const e=document.querySelector(".hud ."+c);if(e)hud.appendChild(e)});
   const rateSeg=document.querySelector(".grp.rate .seg");
-  dock.append($("rew"),$("play"),hud,$("tCur"),$("sbar"),$("tTot"),rateSeg,$("loop"),$("ctlTog"));
+  const r1=document.createElement("div"),r2=document.createElement("div"),gap=document.createElement("i");r1.className="drow1";r2.className="drow2";gap.className="dgap";
+  r1.append($("tCur"),$("sbar"),$("tTot"));r2.append($("rew"),$("play"),hud,gap,rateSeg,$("loop"),$("ctlTog"));dock.append(r1,r2);
   document.body.appendChild(dock);
+  dispatchEvent(new Event("resize"));  // 트랙을 독 위 공간에 맞춰 다시 그림
   $("ctlTog").textContent="⋯";$("ctlTog").setAttribute("aria-label","설정 더 보기");$("loop").textContent="구간반복";
 })();
 </script>
