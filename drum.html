@@ -2016,9 +2016,10 @@ function frame(){
     g.globalAlpha=1;
   }
   { // 트랙 위 끝: 노트가 어둠 속에서 나오게 (투명도 대신 검은 안개라 젬 속이 안 비침)
-    const fb=pj(ZMAX-1.1);g.save();quad(top,fb,1.12,1.12);g.clip();
-    const fo=g.createLinearGradient(0,top.y,0,fb.y);fo.addColorStop(0,"rgba(5,5,7,1)");fo.addColorStop(.35,"rgba(5,5,7,.75)");fo.addColorStop(1,"rgba(5,5,7,0)");
-    g.fillStyle=fo;g.fillRect(0,top.y-40,VW,fb.y-top.y+40);g.restore()}
+    // 트랙 끝 위로 삐져나온 젬 꼭지까지 덮게 위로 늘리고, 배경이랑 같은 순검정이라 상자 테두리 안 보임
+    const fb=pj(ZMAX-1.1),ex=30,tw=top.hw*1.15;g.save();g.beginPath();g.moveTo(CX-tw,top.y-ex);g.lineTo(CX+tw,top.y-ex);g.lineTo(CX+tw,top.y);g.lineTo(CX+fb.hw*1.12,fb.y);g.lineTo(CX-fb.hw*1.12,fb.y);g.lineTo(CX-tw,top.y);g.closePath();g.clip();
+    const fo=g.createLinearGradient(0,top.y,0,fb.y);fo.addColorStop(0,"#000");fo.addColorStop(.35,"rgba(0,0,0,.75)");fo.addColorStop(1,"rgba(0,0,0,0)");
+    g.fillStyle=fo;g.fillRect(0,top.y-ex,VW,fb.y-top.y+ex);g.restore()}
   // 타격 파편
   while(parts.length&&tnow-parts[0].t>480)parts.shift();
   g.globalCompositeOperation="lighter";
