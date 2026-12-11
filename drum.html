@@ -1784,15 +1784,15 @@ function frame(){
     g.strokeStyle="#1a1c26";g.lineWidth=12;g.beginPath();g.moveTo(xa,h0.y+dy);g.lineTo(xb,h1.y+dy);g.stroke();
     g.strokeStyle="#8b90a6";g.lineWidth=6;g.stroke();
     g.strokeStyle="#e4e8f5";g.lineWidth=2;g.stroke();}
-  // RB3 타격선 전면 골드·크롬 아치 범퍼 바 (스샷 하단과 동일, 4x 배지만 제외)
+  // 타격선 전면 아치 범퍼 바 (양옆 레일이랑 같은 회색 크롬)
   {const b0=pj(ZY(1005)),b1=pj(ZY(1042)),bb0=archOf(b0.hw)*1.15,bb1=archOf(b1.hw)*1.15;
    g.beginPath();g.moveTo(CX-b0.hw*1.055,b0.y);g.quadraticCurveTo(CX,b0.y-bb0*2,CX+b0.hw*1.055,b0.y);
    g.lineTo(CX+b1.hw*1.07,b1.y);g.quadraticCurveTo(CX,b1.y-bb1*2,CX-b1.hw*1.07,b1.y);g.closePath();
    const bg=g.createLinearGradient(0,b0.y-bb0,0,b1.y);
-   bg.addColorStop(0,"#ffffff");bg.addColorStop(.16,"#ffd86b");bg.addColorStop(.38,"#f09819");bg.addColorStop(.58,"#2b2520");bg.addColorStop(.85,"#111218");bg.addColorStop(1,"#3a3d4d");
+   bg.addColorStop(0,"#f6f7fb");bg.addColorStop(.16,"#b9bdcc");bg.addColorStop(.38,"#7c8094");bg.addColorStop(.58,"#2a2b33");bg.addColorStop(.85,"#111218");bg.addColorStop(1,"#3a3d4d");
    g.fillStyle=bg;g.fill();g.lineWidth=1.8;g.strokeStyle="#060609";g.stroke();
    g.beginPath();g.moveTo(CX-b0.hw*1.04,b0.y+2);g.quadraticCurveTo(CX,b0.y-bb0*2+2,CX+b0.hw*1.04,b0.y+2);
-   g.lineWidth=2.4;g.strokeStyle="rgba(255,248,215,.85)";g.stroke();}
+   g.lineWidth=2.4;g.strokeStyle="rgba(236,239,248,.8)";g.stroke();}
 
   // RB3 원본 사이드 레일 & 주황 브래킷 (railL / railR)
   {const sy=(hitY-top.y)/(1055-356),ty=top.y-sy*356,sx=.45;
