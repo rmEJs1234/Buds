@@ -1538,9 +1538,10 @@ function classifySpec(vec,fd,binHz){
 async function startMic(){
   if(micOn)return;
   try{
-    initAudio();if(ctx&&ctx.state==="suspended")await ctx.resume();
-    if(!ctx)return;
+    initAudio();if(!ctx)return;const rs=ctx.resume();
+    try{if(navigator.audioSession)navigator.audioSession.type="play-and-record"}catch(_){}
     micStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+    try{await rs}catch(_){}if(ctx.state!=="running"){try{await ctx.resume()}catch(_){}}
     micSrc=ctx.createMediaStreamSource(micStream);
     micAna=ctx.createAnalyser();micAna.fftSize=1024;micAna.smoothingTimeConstant=0.1;
     micSrc.connect(micAna);
@@ -1576,8 +1577,8 @@ async function startMic(){
       prevRms=rms;
     },10);
   }catch(e){
-    micOn=false;learnTarget=null;updMicUi();
-    const b=$("micBtn");if(b){const sp=b.querySelector("span");if(sp){sp.textContent="마이크 권한 필요";setTimeout(()=>sp.textContent="🎤 마이크",2200)}}
+    micOn=false;learnTarget=null;updMicUi();try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch(_){}
+    const b=$("micBtn");if(b){const sp=b.querySelector("span");if(sp){sp.textContent=e&&e.name==="NotAllowedError"?"마이크 권한 필요":"마이크 안 됨 "+(e&&e.name||"");setTimeout(()=>sp.textContent="🎤 마이크",3500)}}
   }
 }
 function stopMic(){
@@ -1585,6 +1586,7 @@ function stopMic(){
   try{if(micSrc)micSrc.disconnect()}catch(e){}
   try{if(micStream)micStream.getTracks().forEach(t=>t.stop())}catch(e){}
   micStream=null;micSrc=null;micAna=null;
+  try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch(_){}
   const bar=$("micBar");if(bar)bar.style.width="0%";
   updMicUi();
 }
@@ -2475,7 +2477,7 @@ const SMPSRC={"K": "data:audio/wav;base64,UklGRtRSAABXQVZFZm10IBAAAAABAAEARKwAAI
     sess("play-and-record");
     LS.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
     if(ctx.state!=="running"){try{await ctx.resume()}catch(e){}}
-    LS.src=ctx.createMediaStreamSource(LS.stream);LS.sr=ctx.sampleRate;LS.ring=new Float32Array(Math.ceil(LS.sr*8));LS.rn=0;LS.rEnd=0;
+    LS.src=ctx.createMediaStreamSource(LS.stream);LS.sr=ctx.sampleRate;LS.ring=new Float32Array(Math.ceil(LS.sr*18));LS.rn=0;LS.rEnd=0;
     LS.proc=ctx.createScriptProcessor(2048,1,1);const z=ctx.createGain();z.gain.value=0;LS.src.connect(LS.proc);LS.proc.connect(z);z.connect(ctx.destination);LS.z=z;
     LS.proc.onaudioprocess=e=>{const d=e.inputBuffer.getChannelData(0),n=d.length,R=LS.ring,L=R.length,tNow=ctx.currentTime;
       const tEst=LS.rEnd+n/LS.sr;if(!LS.rn||Math.abs(tEst-tNow)>.6){LS.rn=0;LS.rEnd=tNow}else LS.rEnd=tEst+(tNow-tEst)*.02;
@@ -2496,18 +2498,22 @@ const SMPSRC={"K": "data:audio/wav;base64,UklGRtRSAABXQVZFZm10IBAAAAABAAEARKwAAI
 
   async function begin(){
     if(LS.mode)return;LS.mode="prep";setSt("busy");tx("준비 중…");
-    try{initAudio();if(!ctx)throw 0;if(ctx.state==="suspended")await ctx.resume();
+    try{initAudio();if(!ctx)throw 0;if(ctx.state==="suspended")ctx.resume();await micOn();
       if(au&&!useWA()){au.muted=true;const pr=au.play();if(pr&&pr.then)pr.then(()=>{if(LS.mode!=="on")au.pause()}).catch(()=>{})}  // 누른 순간에 재생 권한 열어둠
       if(KEEP){const pr=KEEP.play();if(pr&&pr.catch)pr.catch(()=>{})}
       if(!await ensureRef()){quit();flashMsg("음원 아직 로딩 중 다시 눌러봐");return}
-      if(LS.mode!=="prep")return;await micOn();
-      if(LS.mode!=="prep")return;LS.mode="rec";$("lsnLv").hidden=false;
-      const t0=performance.now();
-      while(LS.mode==="rec"&&(performance.now()-t0)<CLIP*1000+200){tx("듣는 중 "+Math.max(1,Math.ceil(CLIP-(performance.now()-t0)/1000))+"초");await new Promise(r=>setTimeout(r,200))}
-      if(LS.mode!=="rec")return;tx("찾는 중…");await new Promise(r=>setTimeout(r,20));
-      const c=grab(CLIP);window.__LSlast={rms:c&&c.rms,n:LS.rn,sr:LS.sr};if(!c){quit();flashMsg("마이크 소리가 안 들어옴",4000);return}if(c.rms<.0015){quit();flashMsg("소리가 너무 작음 ("+c.rms.toFixed(4)+")",4000);return}
-      const r=match(c.M,c.m,0,REF.n);Object.assign(window.__LSlast,r||{});
-      if(!r||!(r.score>=.15&&(r.score-r.second>=.025||r.score>=.35))){quit();flashMsg("못 찾음 ("+(r?r.score.toFixed(2):"-")+") 다시 ↻",4000);return}
+      if(LS.mode!=="prep")return;
+      LS.rn=0;  // 노래 분석하느라 멈췄던 동안 들어온 소리는 버리고 여기서부터 녹음
+      LS.mode="rec";$("lsnLv").hidden=false;
+      // 8초 듣고 찾기 → 후렴처럼 똑같은 데가 두 군데면 12초·16초로 늘려서 다시 (길게 들으면 앞뒤가 달라져서 갈림)
+      const t0=performance.now();let c=null,r=null;
+      for(const len of [CLIP,12,16]){
+        while(LS.mode==="rec"&&(performance.now()-t0)<len*1000+200){tx("듣는 중 "+Math.max(1,Math.ceil(len-(performance.now()-t0)/1000))+"초");await new Promise(z=>setTimeout(z,200))}
+        if(LS.mode!=="rec")return;tx("찾는 중…");await new Promise(z=>setTimeout(z,20));
+        c=grab(len);window.__LSlast={rms:c&&c.rms,n:LS.rn,sr:LS.sr,len};if(!c){quit();flashMsg("마이크 소리가 안 들어옴",4000);return}if(c.rms<.0015){quit();flashMsg("소리가 너무 작음 ("+c.rms.toFixed(4)+")",4000);return}
+        r=match(c.M,c.m,0,REF.n);Object.assign(window.__LSlast,r||{});
+        if(r&&r.score>=.15&&r.score-r.second>=(len<16?.04:.02))break;r=null}
+      if(!r){quit();flashMsg("못 찾음 · 다른 부분에서 다시 ↻",4000);return}
       LS.Ts=r.t;LS.tc=c.t0;startFollow();
     }catch(e){quit();flashMsg(e&&e.name==="NotAllowedError"?"마이크 권한 필요":"마이크 못 씀 "+(e&&e.name||""),4000)}
   }
