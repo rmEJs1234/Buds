@@ -1075,6 +1075,7 @@ function initAudio(){
   if(ctx)return;
   try{
     ctx=new (window.AudioContext||window.webkitAudioContext)();
+    ctx.onstatechange=()=>{if(ctx.state!=="running"&&(playing||counting)){const r=ctx.resume();if(r&&r.catch)r.catch(()=>{})}};
     master=ctx.createGain();master.gain.value=.8;master.connect(ctx.destination);
     noise=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate);
     const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
@@ -1139,7 +1140,7 @@ function tick(){
   }
   if(au&&au2&&playing&&!hold&&!au.paused&&!WA.on){
     if(au2.paused){try{au2.currentTime=au.currentTime+.05}catch(e){}const pr=au2.play();if(pr&&pr.catch)pr.catch(()=>{})}
-    else if(!au2.seeking){const d=au2.currentTime-au.currentTime;if(Math.abs(d)>.25){try{au2.currentTime=au.currentTime+.03}catch(e){}}else au2.playbackRate=rate*(1-Math.max(-.06,Math.min(.06,d*3)))}
+    else if(!au2.seeking){const d=au2.currentTime-au.currentTime;if(Math.abs(d)>.12){try{au2.currentTime=au.currentTime+.03}catch(e){}}if(au2.playbackRate!==rate)au2.playbackRate=rate}
   }
   const p=raw(),ahead=p+.25*rate+.1;
   while(ai<EVENTS.length&&EVENTS[ai].t<ahead){
@@ -1156,7 +1157,7 @@ function secRange(k){return[SECTIONS[k][1]*4,(k+1<SECTIONS.length?SECTIONS[k+1][
 let pre=false,counting=false,cdEnd=0,cdT=null,rwFrom=0,rwTo=0,rwT0=0;const LEAD=4,RW_MS=600;
 // 아이폰 무음 모드(진동)에서도 소리 나게: 오디오 세션을 '재생'으로 + 무음 소리 하나 같이 틀어둠
 try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch(e){}
-const KEEP=(()=>{try{const n=4000,b=new Uint8Array(44+n),v=new DataView(b.buffer),w=(o,t)=>[...t].forEach((c,i)=>b[o+i]=c.charCodeAt(0));
+const KEEP=navigator.audioSession?null:(()=>{try{const n=4000,b=new Uint8Array(44+n),v=new DataView(b.buffer),w=(o,t)=>[...t].forEach((c,i)=>b[o+i]=c.charCodeAt(0));
   w(0,"RIFF");v.setUint32(4,36+n,true);w(8,"WAVEfmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,8000,true);
   v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,"data");v.setUint32(40,n,true);b.fill(128,44);
   const a=new Audio(URL.createObjectURL(new Blob([b],{type:"audio/wav"})));a.loop=true;a.setAttribute("playsinline","");return a}catch(e){return null}})();
@@ -1249,8 +1250,8 @@ function waStart(p){waStop();waGains();if(au)au.pause();if(au2)au2.pause();
   WA.s1=mk(WA.b1,WA.g1);WA.s2=mk(ndOn&&WA.b3?WA.b3:WA.b2,WA.g2);WA.on=true;hold=false;pos=p;anchorPos=p;anchorTime=T;nextClick=Math.ceil(p-1e-6)}
 const b64blob=str=>{const bin=atob(str),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new Blob([u],{type:"audio/mpeg"})};
 let ndOn=false,vocBlob=null,ndBlob=null;
-function setNoDrum(blob){ndBlob=blob;waDecode(blob,"b3");$("ndBtn").hidden=false}
-function useND(v){ndOn=v;$("ndBtn").setAttribute("aria-pressed",v);const b=v?ndBlob:vocBlob;if(!b)return;
+function setNoDrum(blob){ndBlob=blob;WA.b3=null;$("ndBtn").hidden=false}
+function useND(v){ndOn=v;$("ndBtn").setAttribute("aria-pressed",v);if(v&&ndBlob&&!WA.b3)waDecode(ndBlob,"b3");const b=v?ndBlob:vocBlob;if(!b)return;
   if(v&&!vocOn){vocOn=true;$("vocBtn").setAttribute("aria-pressed","true")}
   const wasP=playing&&!WA.on,t=au2?au2.currentTime:0;
   if(au2){try{URL.revokeObjectURL(au2.src)}catch(e){}au2.src=URL.createObjectURL(b);au2.playbackRate=rate;au2.muted=!vocOn;try{au2.currentTime=t}catch(e){};if(wasP){const pr=au2.play();if(pr&&pr.catch)pr.catch(()=>{})}}
@@ -2578,7 +2579,7 @@ const SMPSRC={"K": "data:audio/wav;base64,UklGRtRSAABXQVZFZm10IBAAAAABAAEARKwAAI
     ids.forEach(i=>{const b=SD.bars[i];String(BARS[i+1]||"").split(" ").forEach((slot,si)=>slot.split("/").forEach((tok,j,a)=>{if(tok==="-")return;
       const xx=xAt(b,si*.5+j*.5/a.length)*F;[...tok].forEach(c=>{if(YP[c]===undefined)return;mx.fillStyle=COL[c]||"#fff";mx.beginPath();mx.arc(xx,SD.st*F+YP[c]*u,u*.72,0,7);mx.fill()})}))});
     mx.globalCompositeOperation="destination-in";mx.drawImage(im,0,0);x.drawImage(im,0,0);x.drawImage(m,0,0);
-    cv._v=++cimV;cim.set(ck,{sig,cv});return cv};
+    cv._v=++cimV;cim.delete(ck);cim.set(ck,{sig,cv});while(cim.size>18){const o=cim.keys().next().value,c=cim.get(o).cv;c.width=c.height=0;cim.delete(o)}return cv};
   // 넓은 화면은 한 줄 통째로, 좁은 화면은 2마디씩 끊어서
   let segs=[],segN=-1;
   const mkSegs=n=>{segs=[];let cur=null;SD.bars.forEach((b,i)=>{const prev=SD.bars[i-1],first=!prev||prev[0]!==b[0];
@@ -2803,6 +2804,7 @@ body.prac #chips,body.prac .lyr,body.prac #sMarks{visibility:hidden}
 #ldPill[data-st=bad] i{background:#ff453a;box-shadow:0 0 8px rgba(255,69,58,.6)}
 #ldPill[data-st=bad]{color:#fff}
 @keyframes ldp{50%{opacity:.25}}
+#audDiag{margin-top:10px;font:600 11px var(--num);color:#636366}
 @media (max-width:767px){#ldPill{padding:0 10px}#ldPill[data-st=ok] span{display:none}}
 
 /* ── 아이패드: 아래 독 하나에 재생·위치·속도·반복, 나머지는 ⋯ */
@@ -2872,10 +2874,13 @@ body.pad .drawer .row button{height:42px;min-width:0;padding:0 6px!important;fon
     if(ready()){WA.b1=WA.b2=WA.b3=null}
     since=performance.now();st="dec";
     fetch(au.src).then(r=>r.blob()).then(b=>{if(!WA.b1)waDecode(b,"b1")}).catch(()=>{});
-    if(au2&&vocBlob&&!WA.b2)waDecode(vocBlob,"b2");if(ndBlob&&!WA.b3)waDecode(ndBlob,"b3")};
+    if(au2&&vocBlob&&!WA.b2)waDecode(vocBlob,"b2");if(ndOn&&ndBlob&&!WA.b3)waDecode(ndBlob,"b3")};
+  const dg=document.createElement("div");dg.id="audDiag";document.querySelector(".grp.tools").appendChild(dg);
+  setInterval(()=>{if(document.body.classList.contains("noctl"))return;
+    dg.textContent="오디오: "+(WA.on?"WebAudio":playing?"미디어 요소(끊길 수 있음)":"대기")+" · "+(ctx?ctx.state+" "+ctx.sampleRate+"Hz":"없음")+" · 속도 "+Math.round(rate*100)+"% · 디코딩 "+["b1","b2","b3"].map(k=>WA[k]?"✓":"–").join("")},500);
   // 준비 전 재생: 막고 기다렸다가 자동 재생 (한 번 더 누르면 취소)
   document.addEventListener("click",e=>{if(!e.target.closest||!e.target.closest("#play"))return;if(playing||counting||ready()||!au)return;
-    e.stopImmediatePropagation();e.preventDefault();want=!want},true);
+    e.stopImmediatePropagation();e.preventDefault();want=!want;initAudio();if(ctx&&ctx.state!=="running"){const r=ctx.resume();if(r&&r.catch)r.catch(()=>{})}},true);
 })();
 
 // 아이패드(가로 768px 이상) 화면 정리: 아래 한 줄 독에 자주 쓰는 것만, 나머지는 ⋯ 메뉴
