@@ -1723,7 +1723,10 @@ function hitInput(target){
   }
 }
 let lastBar=-1,lastSec=-1,lastBeat=-1,lastCount="";
+let SPK=null;
 function frame(){
+  // 노래 고르는 창 떠 있고 멈춰 있으면 트랙 다시 안 그림 (아이패드 렉 원인)
+  SPK=SPK||document.getElementById("songPick");if(SPK&&!SPK.hidden&&!playing&&!counting){requestAnimationFrame(frame);return}
   const nspd=nsEff();
   if(texDirty&&IMG.prism&&IMG.cym&&IMG.smash&&IMG.gr&&IMG.gy&&IMG.gb&&IMG.gg){rebuildGT();texDirty=false}
   if(counting){const u=Math.min(1,(performance.now()-rwT0)/RW_MS),e=1-Math.pow(1-u,3);pos=rwFrom+(rwTo-rwFrom)*e}
@@ -3005,8 +3008,8 @@ body.pad #audDiag{grid-column:1/-1;margin-top:4px!important}
 }
 
 /* 노래 고르기: 갈무리 다크 카드 */
-#songPick{align-items:center!important;padding:0!important;background:rgba(0,0,0,.55)!important;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
-#songPick:not([hidden]) .box{animation:spUp .38s var(--spring) both}
+#songPick{align-items:center!important;padding:0!important;background:rgba(0,0,0,.8)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+#songPick:not([hidden]) .box{animation:spUp .28s cubic-bezier(.2,.8,.2,1) both;will-change:transform}
 @keyframes spUp{from{opacity:0;transform:translateY(24px) scale(.97)}}
 #songPick .box{width:min(520px,92vw)!important;padding:18px!important;border:0!important;border-radius:28px!important;background:#1C1C1E!important;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 0 0 1px rgba(255,255,255,.05),0 30px 60px -20px #000!important}
