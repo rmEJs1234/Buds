@@ -3120,20 +3120,25 @@ body.pad #audDiag{grid-column:1/-1;margin-top:4px!important}
 // 독 가운데 버튼이 넘치면 단계적으로 좁힘
 (()=>{const d=$("dock");if(!d)return;const dc=d.querySelector(".dc");if(!dc)return;
   const fitD=()=>{d.classList.remove("t1","t2");if(dc.scrollWidth>dc.clientWidth+1){d.classList.add("t1");if(dc.scrollWidth>dc.clientWidth+1)d.classList.add("t2")}};
-  addEventListener("resize",fitD);new MutationObserver(fitD).observe(dc,{attributes:true,subtree:true,attributeFilter:["hidden"]});setTimeout(fitD,300);setTimeout(fitD,3000)})();
-// 노래 켜고 끄기 아이콘 (♪, 끄면 빨간 사선)
-(()=>{const v=$("vocBtn");if(!v)return;v.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3" fill="currentColor"/><circle cx="17" cy="16" r="3" fill="currentColor"/><path class="vx" d="M3 3l18 18" stroke-width="2.4"/></svg>';
-  const lab=()=>v.setAttribute("aria-label",v.getAttribute("aria-pressed")==="false"?"노래 켜기":"노래 끄기");lab();new MutationObserver(lab).observe(v,{attributes:true,attributeFilter:["aria-pressed"]})})();
+  addEventListener("resize",fitD);new MutationObserver(fitD).observe(dc,{attributes:true,subtree:true,attributeFilter:["hidden","data-m"]});setTimeout(fitD,300);setTimeout(fitD,3000)})();
+// 독 노래 버튼: 누를 때마다 원곡 → 드럼만 → 드럼 없는 노래 → 끔
+(()=>{const v=$("vocBtn");if(!v)return;let m=0;const NM=["원곡","드럼만","드럼 빼기","소리 끔"],FULL=["원곡","드럼만","드럼 없는 노래","소리 끔"];
+  const apply=k=>{m=k;
+    if(k===2&&ndBlob)useND(true);else if(ndOn)useND(false);
+    vocOn=k===0||k===2;drmOn=k===1;
+    if(au2&&!counting&&!WA.on)au2.muted=!vocOn;if(au&&!counting&&!WA.on)au.muted=!drmOn;
+    if(ctx)waGains();if(playing&&WA.on)waStart(raw());
+    v.textContent=NM[k];v.dataset.m=k;v.setAttribute("aria-pressed",k!==3);v.setAttribute("aria-label","소리: "+FULL[k]+" (누르면 바뀜)")};
+  v.onclick=()=>{let k=(m+1)%4;if(k===2&&!ndBlob)k=3;apply(k)};
+  new MutationObserver(()=>{if(!v.hidden&&!v.dataset.m)apply(0)}).observe(v,{attributes:true,attributeFilter:["hidden"]});if(!v.hidden)apply(0)})();
 </script>
 <style>
 #dock .dc #met[data-m="1"]{background:#2C2C2E!important;color:var(--gb)!important;box-shadow:inset 0 0 0 2px var(--gb)!important}
 #met svg{width:15px;height:15px;vertical-align:-3px;margin-right:4px}
 /* 노래 켜고 끄기: 독에 아이콘 버튼 */
-#dock .dc #vocBtn{width:44px;padding:0!important;display:grid;place-items:center;font-size:0!important}
-#dock .dc #vocBtn svg{width:20px;height:20px}
-#dock .dc #vocBtn .vx{display:none}
-#dock .dc #vocBtn[aria-pressed=false] .vx{display:block}
-#dock .dc #vocBtn[aria-pressed=false]{color:#FF453A!important}
+#dock .dc #vocBtn{width:84px;padding:0!important}
+#dock .dc #vocBtn[data-m="3"]{color:#FF453A!important}
+#drmBtn,#ndBtn{display:none!important} /* 독 노래 버튼으로 합침 */
 @media (orientation:landscape){#dock .dc button{padding:0 11px!important}#dock .dc{gap:8px}}
 #dock.t1 .dc button{padding:0 8px!important;font-size:12px!important}#dock.t1 .dc{gap:6px!important}
 #dock.t2 .dtime{display:none}#dock.t2 .dc button{padding:0 6px!important;font-size:11.5px!important}
