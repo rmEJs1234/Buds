@@ -1157,6 +1157,7 @@ function secRange(k){return[SECTIONS[k][1]*4,(k+1<SECTIONS.length?SECTIONS[k+1][
 let pre=false,counting=false,cdEnd=0,cdT=null,rwFrom=0,rwTo=0,rwT0=0;const LEAD=4,RW_MS=600;
 // 아이폰 무음 모드(진동)에서도 소리 나게: 오디오 세션을 '재생'으로 + 무음 소리 하나 같이 틀어둠
 try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch(e){}
+try{if(navigator.mediaSession){navigator.mediaSession.metadata=null;navigator.mediaSession.playbackState="none"}}catch(e){}
 const KEEP=navigator.audioSession?null:(()=>{try{const n=4000,b=new Uint8Array(44+n),v=new DataView(b.buffer),w=(o,t)=>[...t].forEach((c,i)=>b[o+i]=c.charCodeAt(0));
   w(0,"RIFF");v.setUint32(4,36+n,true);w(8,"WAVEfmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,8000,true);
   v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,"data");v.setUint32(40,n,true);b.fill(128,44);
@@ -1171,9 +1172,10 @@ function play(noLead){
   if(pos>=TOTAL-2||pos<0)pos=0;
   // 맨 처음부터 틀 때는 3.5초 이상 기다렸다 시작 (마디 단위로 늘림)
   const L=pos<1e-6?LEAD*Math.max(1,Math.ceil(3.5*BPM*rate/60/LEAD)):LEAD;
-  // 누른 순간에 재생 권한만 미리 열어두고(무음)
-  if(au){au.muted=true;const pr=au.play();if(pr&&pr.then)pr.then(()=>{if(counting)au.pause()}).catch(()=>{})}
-  if(au2){au2.muted=true;const p2=au2.play();if(p2&&p2.then)p2.then(()=>{if(counting)au2.pause()}).catch(()=>{})}
+  // 누른 순간에 재생 권한만 미리 열어두고(무음). WebAudio로 틀 땐 생략: 미디어 요소를 틀면 애플 '지금 재생 중'에 뜸
+  const wa=useWA();
+  if(au&&!wa){au.muted=true;const pr=au.play();if(pr&&pr.then)pr.then(()=>{if(counting)au.pause()}).catch(()=>{})}
+  if(au2&&!wa){au2.muted=true;const p2=au2.play();if(p2&&p2.then)p2.then(()=>{if(counting)au2.pause()}).catch(()=>{})}
   // 1단계: 노트가 위로 올라감(이미 지나간 노트는 숨김) → 2단계: 노래가 앞에서부터 다시 흐르며 노트가 내려옴
   rwFrom=pos;rwTo=noLead?pos:pos-L;cdOn=!noLead;rwT0=performance.now();countEnd=pos;
   counting=true;wake(true);
@@ -1195,7 +1197,7 @@ $("rew").onclick=()=>{const a=playing||counting;if(a)pause();bkAt=null;pos=0;vi=
 chipEls.forEach(b=>b.onclick=e=>{const beat=SECTIONS[+e.currentTarget.dataset.i][1]*4;const a=playing||counting;if(a)pause();bkAt=null;pos=beat;vi=firstFrom(beat);if(a)play()});
 document.querySelectorAll("[data-rate]").forEach(b=>b.onclick=()=>{try{localStorage.setItem("drumRate",b.dataset.rate)}catch(_){}
   const p=playing?raw():pos,was=WA.on;rate=+b.dataset.rate;if(au)au.playbackRate=rate;if(au2)au2.playbackRate=rate;
-  if(playing){if(useWA())waStart(p);else if(was&&au){waStop();const t=Math.max(0,p/BPS+off());try{au.currentTime=t;if(au2)au2.currentTime=t}catch(e){}
+  if(playing){if(useWA())waStart(p);else if(was&&au&&!WA.b1){waStop();const t=Math.max(0,p/BPS+off());try{au.currentTime=t;if(au2)au2.currentTime=t}catch(e){}
       au.muted=!drmOn;if(au2)au2.muted=!vocOn;pos=p;anchorPos=p;anchorTime=now();hold=true;lastT=t;const pr=au.play();if(pr&&pr.catch)pr.catch(()=>{})}
     else{pos=p;anchorPos=p;anchorTime=now()}}
   document.querySelectorAll("[data-rate]").forEach(x=>x.setAttribute("aria-pressed",x===b));
@@ -2495,7 +2497,7 @@ const SMPSRC={"K": "data:audio/wav;base64,UklGRtRSAABXQVZFZm10IBAAAAABAAEARKwAAI
   async function begin(){
     if(LS.mode)return;LS.mode="prep";setSt("busy");tx("준비 중…");
     try{initAudio();if(!ctx)throw 0;if(ctx.state==="suspended")await ctx.resume();
-      if(au){au.muted=true;const pr=au.play();if(pr&&pr.then)pr.then(()=>{if(LS.mode!=="on")au.pause()}).catch(()=>{})}  // 누른 순간에 재생 권한 열어둠
+      if(au&&!useWA()){au.muted=true;const pr=au.play();if(pr&&pr.then)pr.then(()=>{if(LS.mode!=="on")au.pause()}).catch(()=>{})}  // 누른 순간에 재생 권한 열어둠
       if(KEEP){const pr=KEEP.play();if(pr&&pr.catch)pr.catch(()=>{})}
       if(!await ensureRef()){quit();flashMsg("음원 아직 로딩 중 다시 눌러봐");return}
       if(LS.mode!=="prep")return;await micOn();
