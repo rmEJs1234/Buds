@@ -1191,7 +1191,7 @@ function pause(){const wc=counting;if(counting){clearTimeout(cdT);counting=false
   bkAt=wc||!playing?null:np;pos=np;playing=false;wake(false);hold=false;pre=false;waStop();if(au)au.pause();if(au2)au2.pause();clearInterval(timer);$("play").textContent="▶ 시작"}
 $("play").onclick=()=>playing||counting?pause():play();
 $("rew").onclick=()=>{const a=playing||counting;if(a)pause();bkAt=null;pos=0;vi=0;if(a)play()};
-chipEls.forEach(b=>b.onclick=()=>{const beat=SECTIONS[+b.dataset.i][1]*4;const a=playing||counting;if(a)pause();bkAt=null;pos=beat;vi=firstFrom(beat);if(a)play()});
+chipEls.forEach(b=>b.onclick=e=>{const beat=SECTIONS[+e.currentTarget.dataset.i][1]*4;const a=playing||counting;if(a)pause();bkAt=null;pos=beat;vi=firstFrom(beat);if(a)play()});
 document.querySelectorAll("[data-rate]").forEach(b=>b.onclick=()=>{try{localStorage.setItem("drumRate",b.dataset.rate)}catch(_){}
   const p=playing?raw():pos,was=WA.on;rate=+b.dataset.rate;if(au)au.playbackRate=rate;if(au2)au2.playbackRate=rate;
   if(playing){if(useWA())waStart(p);else if(was&&au){waStop();const t=Math.max(0,p/BPS+off());try{au.currentTime=t;if(au2)au2.currentTime=t}catch(e){}
@@ -2270,7 +2270,8 @@ function switchChart(k){if(k===CHART)return;CHART=k;CHKEY=(k==="old"?"drumChartO
   try{const sv=JSON.parse(localStorage.getItem(CHKEY)||"null");if(sv)for(const x in sv)if(BARS[x]!==undefined&&barOk(normBar(sv[x])))BARS[x]=normBar(sv[x])}catch(_){}
   {const n=Object.keys(base).length;ORDER.length=0;for(let b=1;b<=n;b++)ORDER.push(b);TOTAL=ORDER.length*4;pos=Math.min(pos,TOTAL-.01)}
   SECTIONS.length=0;(k==="old"?SEC_OLD:k==="orig"?SEC_ORIG:SEC_NEW).forEach(x=>SECTIONS.push(x.slice()));
-  chipEls.forEach((c,i)=>c.textContent=SECTIONS[i][0]);lastSec=-1;
+  while(chipEls.length<SECTIONS.length){const c=document.createElement("button");c.dataset.i=chipEls.length;c.onclick=chipEls[0].onclick;$("chips").appendChild(c);chipEls.push(c)}
+  chipEls.forEach((c,i)=>{c.hidden=i>=SECTIONS.length;if(SECTIONS[i])c.textContent=SECTIONS[i][0]});lastSec=-1;
   $("tTot").textContent=mmss(Math.round(TOTAL/BPS));$("eTot").textContent=mmss(Math.round(TOTAL/BPS));$("sMarks").innerHTML=SECTIONS.map(x=>`<i style="left:${x[1]*4/TOTAL*100}%"></i>`).join("");
   rebuildEvents();resync();if(!$("chartEd").hidden)chRender();
   document.querySelectorAll("[data-chart]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.chart===CHART))}
@@ -2564,6 +2565,17 @@ const SMPSRC={"K": "data:audio/wav;base64,UklGRtRSAABXQVZFZm10IBAAAAABAAEARKwAAI
   const xAt=(b,t)=>{for(let k=3;k+3<b.length;k+=2)if(t<=b[k+2])return b[k+1]+(b[k+3]-b[k+1])*(t-b[k])/(b[k+2]-b[k]);return b[2]};
   // 지금 박 → 악보 마디 (연습 모드처럼 순서를 바꿔도 ORDER 값이 원래 마디 번호)
   const BI=p=>{const v=Math.max(0,Math.min(ORDER.length-1,Math.floor(Math.max(p,0)/4)));return Math.max(0,Math.min(SD.bars.length-1,ORDER[v]-1))};
+  // 색 악보: 우리 채보 음표 자리에 있는 악보 잉크를 트랙 색으로 칠한 줄 이미지 (그 줄 마디 채보가 바뀌면 다시 만듦)
+  const cim=new Map(),YP={C:-1,H:-.5,O:-.5,R:0,T:.5,M:1,S:1.5,F:2.5,K:3.5};let cimV=0;
+  const CIM=li=>{const own=SONG_ID==="love"?"love":CHART==="new"?"nw":CHART==="orig"?"pdf":"",im=IM[li];
+    if(own!==setK||!im.naturalWidth)return im;   // 처음 악보는 PDF 악보랑 마디가 안 맞아서 색 안 칠함
+    const ids=[];SD.bars.forEach((b,i)=>{if(b[0]===li)ids.push(i)});const sig=ids.map(i=>BARS[i+1]).join("|"),ck=setK+li;
+    const old=cim.get(ck);if(old&&old.sig===sig)return old.cv;
+    const W=im.naturalWidth,H=im.naturalHeight,mk=()=>{const v=document.createElement("canvas");v.width=W;v.height=H;return v},cv=mk(),m=mk(),x=cv.getContext("2d"),mx=m.getContext("2d"),u=SD.sh/4*F;
+    ids.forEach(i=>{const b=SD.bars[i];String(BARS[i+1]||"").split(" ").forEach((slot,si)=>slot.split("/").forEach((tok,j,a)=>{if(tok==="-")return;
+      const xx=xAt(b,si*.5+j*.5/a.length)*F;[...tok].forEach(c=>{if(YP[c]===undefined)return;mx.fillStyle=COL[c]||"#fff";mx.beginPath();mx.arc(xx,SD.st*F+YP[c]*u,u*.72,0,7);mx.fill()})}))});
+    mx.globalCompositeOperation="destination-in";mx.drawImage(im,0,0);x.drawImage(im,0,0);x.drawImage(m,0,0);
+    cv._v=++cimV;cim.set(ck,{sig,cv});return cv};
   // 넓은 화면은 한 줄 통째로, 좁은 화면은 2마디씩 끊어서
   let segs=[],segN=-1;
   const mkSegs=n=>{segs=[];let cur=null;SD.bars.forEach((b,i)=>{const prev=SD.bars[i-1],first=!prev||prev[0]!==b[0];
@@ -2585,9 +2597,9 @@ const SMPSRC={"K": "data:audio/wav;base64,UklGRtRSAABXQVZFZm10IBAAAAABAAEARKwAAI
     const now=performance.now(),dt=Math.min(.1,(now-lastT)/1000);lastT=now;
     if(sp<0||Math.abs(si-sp)>2.5)sp=si;else sp+=(si-sp)*(1-Math.exp(-dt*9));if(Math.abs(si-sp)<.002)sp=si;
     const dpr=LOW?LDPR():Math.min(3,window.devicePixelRatio||1);
-    const getC=(sg,s2)=>{const k=segs.indexOf(sg)+"|"+s2.toFixed(4)+"|"+dpr;let c=cache.get(k);if(c){cache.delete(k);cache.set(k,c);return c}
+    const getC=(sg,s2)=>{const src=CIM(sg.s),k=segs.indexOf(sg)+"|"+s2.toFixed(4)+"|"+dpr+"|"+(src._v||0);let c=cache.get(k);if(c){cache.delete(k);cache.set(k,c);return c}
       const cw=Math.max(1,Math.ceil(sw(sg)*s2*dpr)),ch=Math.max(1,Math.ceil(SD.h*s2*dpr)),mk=()=>{const v=document.createElement("canvas");v.width=cw;v.height=ch;return v};
-      const wC=mk(),rC=mk(),wx=wC.getContext("2d");wx.imageSmoothingEnabled=true;wx.imageSmoothingQuality="high";wx.drawImage(IM[sg.s],sg.xa*F,0,sw(sg)*F,SD.h*F,0,0,cw,ch);
+      const wC=mk(),rC=mk(),wx=wC.getContext("2d");wx.imageSmoothingEnabled=true;wx.imageSmoothingQuality="high";wx.drawImage(src,sg.xa*F,0,sw(sg)*F,SD.h*F,0,0,cw,ch);
       const rx=rC.getContext("2d");rx.drawImage(wC,0,0);rx.globalCompositeOperation="source-in";rx.fillStyle="#ff3b3b";rx.fillRect(0,0,cw,ch);
       c={w:wC,r:rC,k:cw/(sw(sg))};cache.set(k,c);while(cache.size>6)cache.delete(cache.keys().next().value);return c};
     const red=(C,sg,dx,dy,s2,x0,x1,al)=>{const cw=x1-x0;if(cw<=1||al<=0)return;const sx=(x0-sg.xa)*C.k,swp=Math.min(C.r.width-sx,cw*C.k);
@@ -2636,9 +2648,9 @@ const SMPSRC={"K": "data:audio/wav;base64,UklGRtRSAABXQVZFZm10IBAAAAABAAEARKwAAI
       const lx=(x-q.x)/q.s,cand=[];SD.bars.forEach((b,i)=>{if(b[0]===q.L&&lx>=b[1]-4&&lx<b[2]+4)cand.push(i)});if(!cand.length){showBar();return}
       const nowB=BI(cur()),ob=cand.sort((a,b)=>Math.abs(a-nowB)-Math.abs(b-nowB))[0],to=window.__barToPos?window.__barToPos(ob):ob*4;if(to==null)return;
       tap={i:ob,t:performance.now()};const a=playing||counting;if(a)pause();bkAt=null;pos=to;vi=ai=firstFrom(to);play();showBar()};
-    const line=(li,s2,dpr)=>{const k=setK+li+"|"+s2.toFixed(4)+"|"+dpr;let c=lc.get(k);if(c)return c;
+    const line=(li,s2,dpr)=>{const src=CIM(li),k=setK+li+"|"+s2.toFixed(4)+"|"+dpr+"|"+(src._v||0);let c=lc.get(k);if(c)return c;
       const cw=Math.ceil(SD.w*s2*dpr),ch=Math.ceil(SD.h*s2*dpr),mk=()=>{const v=document.createElement("canvas");v.width=cw;v.height=ch;return v},w=mk(),rr=mk(),wx=w.getContext("2d");
-      wx.imageSmoothingQuality="high";wx.drawImage(IM[li],0,0,SD.w*F,SD.h*F,0,0,cw,ch);const rx=rr.getContext("2d");rx.drawImage(w,0,0);rx.globalCompositeOperation="source-in";rx.fillStyle="#ff3b3b";rx.fillRect(0,0,cw,ch);
+      wx.imageSmoothingQuality="high";wx.drawImage(src,0,0,SD.w*F,SD.h*F,0,0,cw,ch);const rx=rr.getContext("2d");rx.drawImage(w,0,0);rx.globalCompositeOperation="source-in";rx.fillStyle="#ff3b3b";rx.fillRect(0,0,cw,ch);
       c={w,r:rr,k:cw/SD.w};lc.set(k,c);while(lc.size>20)lc.delete(lc.keys().next().value);return c};
     // 한 줄 그리기: 지금 줄이면 친 곳까지 빨강 + 재생선, 누른 마디는 잠깐 초록
     const drawL=(L,C,x,y,s,al,bi,fr)=>{const w=SD.w*s,h=SD.h*s;rects.push({L,x,y,w,h,s});
