@@ -830,6 +830,7 @@ body.low *{backdrop-filter:none!important;-webkit-backdrop-filter:none!important
       <button id="kitBtn" class="tg" aria-pressed="false">배치도</button>
       <button id="scoreBtn" class="tg" aria-pressed="true">배경 악보</button>
       <button id="lowBtn" class="tg" aria-pressed="false">저사양</button>
+      <button id="midiBtn" class="tg" aria-pressed="false">MIDI</button>
       <button id="sheetBtn">악보만 보기</button>
       <button id="cfgBtn" class="tg" aria-pressed="false">설정</button>
       <button id="chartBtn">채보 편집</button>
@@ -3136,6 +3137,20 @@ body.pad #audDiag{grid-column:1/-1;margin-top:4px!important}
     v.innerHTML=IC[k];v.dataset.m=k;v.setAttribute("aria-pressed",k!==3);v.setAttribute("aria-label","소리: "+FULL[k]+" (누르면 바뀜)")};
   v.onclick=()=>{let k=(m+1)%4;if(k===2&&!ndBlob)k=3;apply(k)};
   new MutationObserver(()=>{if(!v.hidden&&!v.dataset.m)apply(0)}).observe(v,{attributes:true,attributeFilter:["hidden"]});if(!v.hidden)apply(0)})();
+// MIDI 전자드럼: GM 드럼 노트 번호 → 악기 (직접 플레이면 판정, 아니면 패드만 번쩍)
+(()=>{const b=$("midiBtn");if(!b)return;
+  const MAP={35:"K",36:"K",37:"S",38:"S",39:"S",40:"S",42:"H",44:"H",22:"H",46:"O",26:"O",49:"C",52:"C",55:"C",57:"C",51:"R",53:"R",59:"R",48:"T",50:"T",45:"M",47:"M",41:"F",43:"F",58:"F"};
+  let acc=null;
+  const onMsg=m=>{const st=m.data[0],n=m.data[1],v=m.data[2];if((st&0xf0)!==0x90||!v)return;const c=MAP[n];if(!c)return;
+    if(playMode==="play"&&playing)micHitList([c]);else flash(c)};
+  const hook=()=>{const nm=[];acc.inputs.forEach(i=>{i.onmidimessage=onMsg;nm.push(i.name)});b.setAttribute("aria-pressed",nm.length>0);return nm};
+  const start=async ask=>{
+    if(!navigator.requestMIDIAccess){if(ask)toast("이 브라우저는 MIDI 안 됨 (아이패드 사파리 X, 크롬은 됨)");return}
+    try{acc=await navigator.requestMIDIAccess();acc.onstatechange=e=>{const nm=hook();if(e.port&&e.port.type==="input")toast(e.port.state==="connected"?"MIDI 연결: "+e.port.name:"MIDI 끊김: "+e.port.name)};
+      const nm=hook();try{localStorage.setItem("drumMidi","1")}catch(e){}if(ask||nm.length)toast(nm.length?"MIDI 연결: "+nm.join(", "):"MIDI 기기 꽂으면 바로 잡힘")}
+    catch(e){if(ask)toast("MIDI 권한이 막힘");try{localStorage.removeItem("drumMidi")}catch(_){}}};
+  b.onclick=()=>start(true);
+  try{if(localStorage.getItem("drumMidi")==="1")start(false)}catch(e){}})();
 </script>
 <style>
 #dock .dc #met[data-m="1"]{background:#2C2C2E!important;color:var(--gb)!important;box-shadow:inset 0 0 0 2px var(--gb)!important}
