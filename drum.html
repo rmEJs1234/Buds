@@ -1328,9 +1328,19 @@ function setVocal(blob){vocBlob=blob;waDecode(blob,"b2");drmOn=false;if(au)au.mu
 const loadDefault=()=>{try{if(au||typeof SONG==="undefined")return;setSong(b64blob(SONG),false);if(typeof VOC!=="undefined")setVocal(b64blob(VOC));if(typeof NODRUM!=="undefined")setNoDrum(b64blob(NODRUM))}catch(e){}};
 // 같은 폴더에 drum.mp3 / song.mp3 가 있으면 그걸 씀 → 없으면 이 기기에 골라둔 파일
 const LDP=window.__LDP={};
-const tryFetch=u=>fetch(u,{cache:"no-cache"}).then(r=>{if(!r.ok||/text\/html/i.test(r.headers.get("content-type")||""))return null;
-  const tot=+r.headers.get("content-length")||0;if(!r.body||!r.body.getReader||!tot)return r.blob();
-  const rd=r.body.getReader(),ch=[],L=LDP[u]={g:0,t:tot};const go=()=>rd.read().then(({done,value})=>{if(done)return new Blob(ch,{type:r.headers.get("content-type")||"audio/mpeg"});ch.push(value);L.g+=value.length;return go()});return go()}).then(b=>b&&b.size>20000?b:null).catch(()=>null);
+const netFetch=u=>fetch(u,{cache:"no-cache"}).then(r=>{if(!r.ok||/text\/html/i.test(r.headers.get("content-type")||""))return null;
+  const tot=+r.headers.get("content-length")||0,tag=r.headers.get("etag")||"",fin=b=>{b._tag=tag;return b};if(!r.body||!r.body.getReader||!tot)return r.blob().then(fin);
+  const rd=r.body.getReader(),ch=[],L=LDP[u]={g:0,t:tot};const go=()=>rd.read().then(({done,value})=>{if(done)return fin(new Blob(ch,{type:r.headers.get("content-type")||"audio/mpeg"}));ch.push(value);L.g+=value.length;return go()});return go()}).then(b=>b&&b.size>20000?b:null).catch(()=>null);
+// 한 번 받은 음원은 기기(브라우저 저장소, IndexedDB)에 보관 → 다음부턴 안 받음. 서버 파일이 바뀌면(ETag 다름) 뒤에서 알아채고 지워서 다음에 새로 받음
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+const tryFetch=async u=>{const k="a:"+u;
+  // Blob 대신 ArrayBuffer로 보관: 사파리 일부 상황(개인정보 보호 등)에서 Blob 저장이 실패함
+  try{const hit=await idb("readonly",s=>s.get(k));if(hit&&hit.a&&hit.a.byteLength>20000){
+    fetch(u,{method:"HEAD",cache:"no-cache"}).then(r=>{const t=r.ok&&r.headers.get("etag");if(t&&hit.tag&&t!==hit.tag)idb("readwrite",s=>s.delete(k)).catch(()=>{})}).catch(()=>{});
+    return new Blob([hit.a],{type:hit.t||"audio/mpeg"})}}catch(e){}
+  const b=await netFetch(u);
+  if(b)b.arrayBuffer().then(a=>idb("readwrite",s=>s.put({a,t:b.type,tag:b._tag||""},k))).catch(()=>{});
+  return b};
 const loadIdb=()=>idb("readonly",s=>s.get("song2")).then(b=>{if(b&&!au){setSong(b,false);idb("readonly",s=>s.get("voc2")).then(v=>{if(v&&au&&!au2)setVocal(v)}).catch(()=>{})}}).catch(()=>{});
 if(typeof SONG!=="undefined")setTimeout(loadDefault,0);
 else Promise.all([tryFetch(SG.files[0]),tryFetch(SG.files[1])]).then(([d,v])=>{if(au)return;if(d&&v){setSong(d,false);setVocal(v);tryFetch(SG.files[2]).then(n=>{if(n)setNoDrum(n)})}else if(d||v)setSong(d||v,false);else loadIdb()});
