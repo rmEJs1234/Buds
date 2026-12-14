@@ -3037,13 +3037,14 @@ body.pad #audDiag{grid-column:1/-1;margin-top:4px!important}
   const pill=document.createElement("button");pill.id="ldPill";pill.innerHTML='<i></i><span id="ldTx">불러오는 중</span>';
   $("songH").after(pill);
   const ready=()=>!!(WA.b1&&(!au2||WA.b2)&&(!ndOn||WA.b3))&&stOK();  // 연습 모드는 au를 잠깐 비워서 디코딩된 소리만 봄
-  let st="",since=performance.now(),want=false;
+  let st="",since=performance.now(),want=false,lastG=-1;
   const set=(s,t)=>{if(pill.dataset.st!==s)pill.dataset.st=s;if($("ldTx").textContent!==t)$("ldTx").textContent=t};
   (function tick(){
     const L=window.__LDP||{},ks=Object.keys(L),g=ks.reduce((a,k)=>a+L[k].g,0),tt=ks.reduce((a,k)=>a+L[k].t,0);
     if(ready()){if(st!=="ok"){st="ok";if(want){want=false;setTimeout(()=>$("play").click(),60)}}set("ok",want?"재생할게":"준비 완료")}
     else if(WA.b1&&(!au2||WA.b2)&&(!ndOn||WA.b3)){st="slow";if(!ST.busy)ensureSt();set("dec","느린 속도 준비 중 "+Math.round(ST.prog*100)+"%")}
-    else if(!au&&!WA.b1){st="dl";set("dl",tt?"받는 중 "+Math.min(99,Math.round(g/tt*100))+"%":"불러오는 중");if(performance.now()-since>30000)set("bad","실패 · 눌러서 다시")}
+    else if(!au&&!WA.b1){if(st!=="dl"||g!==lastG){lastG=g;since=performance.now()}st="dl"; // 느린 인터넷이어도 받고 있는 동안은 실패 아님: 20초 동안 1바이트도 안 오면 실패
+      const stall=performance.now()-since>20000;set(stall?"bad":"dl",stall?"실패 · 눌러서 다시":tt?"받는 중 "+Math.min(99,Math.round(g/tt*100))+"%":"불러오는 중")}
     else{if(st!=="dec"){st="dec";since=performance.now()}
       set(performance.now()-since>25000?"bad":"dec",performance.now()-since>25000?"실패 · 눌러서 다시":want?"끝나면 바로 재생":"준비 중…")}
     setTimeout(tick,250)})();
