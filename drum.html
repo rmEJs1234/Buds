@@ -1253,7 +1253,7 @@ function play(noLead){
 }
 function pause(){poke();const wc=counting;if(counting){clearTimeout(cdT);counting=false;if(au)au.muted=!drmOn;if(au2)au2.muted=!vocOn}
   let np=wc?rwFrom:Math.max(cur(),0);if(!wc&&playing&&np<countEnd)np=countEnd;
-  bkAt=wc||!playing?null:np;pos=np;playing=false;wake(false);hold=false;pre=false;waStop();if(au)au.pause();if(au2)au2.pause();clearInterval(timer);$("play").textContent="▶ 시작"}
+  bkAt=wc||!playing?null:np;pos=np;playing=false;hold=false;pre=false;waStop();if(au)au.pause();if(au2)au2.pause();clearInterval(timer);$("play").textContent="▶ 시작"}
 $("play").onclick=()=>playing||counting?pause():play();
 $("rew").onclick=()=>{const a=playing||counting;if(a)pause();bkAt=null;pos=0;vi=0;if(a)play()};
 chipEls.forEach(b=>b.onclick=e=>{const beat=SECTIONS[+e.currentTarget.dataset.i][1]*4;const a=playing||counting;if(a)pause();bkAt=null;pos=beat;vi=firstFrom(beat);if(a)play()});
@@ -1268,7 +1268,8 @@ const tog=(id,fn)=>$(id).onclick=e=>{const v=e.currentTarget.getAttribute("aria-
 // ── 재생 중 화면 안 꺼지게
 let wl=null;
 async function wake(on){try{if(on){if(navigator.wakeLock&&!wl){wl=await navigator.wakeLock.request("screen");wl.addEventListener("release",()=>{wl=null})}}else if(wl){const w=wl;wl=null;await w.release()}}catch(e){}}
-document.addEventListener("visibilitychange",()=>{if(playing&&document.visibilityState==="visible")wake(true)});
+// 멈춰 있어도 화면 안 꺼지게: 페이지 열려 있는 동안 계속 깨워둠 (사파리는 첫 터치 후에 허용될 수 있어서 터치 때도 다시 요청)
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")wake(true)});wake(true);addEventListener("pointerdown",()=>wake(true),{capture:true,passive:true});
 // ── 내 음원 파일 (기기 안에서만 재생, 다음에 또 쓰게 브라우저에 보관)
 function idb(mode,fn){return new Promise((res,rej)=>{try{const r=indexedDB.open("drumguide",1);r.onupgradeneeded=()=>r.result.createObjectStore("f");
   r.onsuccess=()=>{const tx=r.result.transaction("f",mode),q=fn(tx.objectStore("f"));tx.oncomplete=()=>res(q.result);tx.onerror=()=>rej()};r.onerror=()=>rej()}catch(e){rej(e)}})}
