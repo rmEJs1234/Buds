@@ -1796,7 +1796,7 @@ function frame(){
   const lx=(i,hw)=>CX-hw+(i+.5)*hw/2;
   const quad=(a,b,s0,s1)=>{g.beginPath();g.moveTo(CX-a.hw*s0,a.y);g.lineTo(CX+a.hw*s0,a.y);g.lineTo(CX+b.hw*s1,b.y);g.lineTo(CX-b.hw*s1,b.y);g.closePath()};
   // 트랙 바닥 (RB3 다마스크 문양 + 순수 검정 배경)
-  const archOf=hw=>hw*.016,archY=(x,hw)=>{const u=(x-CX)/Math.max(1,hw);return -archOf(hw)*(1-u*u)},archTilt=(x,hw)=>Math.atan(2*.016*(x-CX)/Math.max(1,hw));
+  const ARC=.03,archOf=hw=>hw*ARC,archY=(x,hw)=>{const u=(x-CX)/Math.max(1,hw);return -archOf(hw)*(1-u*u)},archTilt=(x,hw)=>Math.atan(2*ARC*(x-CX)/Math.max(1,hw)); // 트랙 휨: 킥·젬 위치·기울기·패드 다 같이
   g.save();quad(top,bot,1,1);g.clip();
   g.fillStyle="#050507";g.fillRect(0,top.y,VW,bot.y-top.y);
   // 띠 높이를 무늬 한 줄 크기에 맞춤: 가까운 쪽(무늬가 크게 보이는 곳)은 띠를 굵게 → 사파리에서 drawImage 수 크게 줄임, 모양은 그대로
@@ -1824,7 +1824,7 @@ function frame(){
        x.drawImage(RS,0,0,64,1,CX+hw,y,rw,st+.6);x.drawImage(RSL,0,0,64,1,CX-hw-rw,y,rw,st+.6)}}
    g.drawImage(window.RSC,0,0,VW,VH)}
   // RB3 마디선 & 박자선 (스샷처럼 살짝 아치형으로 휘어진 은은한 선)
-  for(let bt=Math.max(0,Math.ceil(p));(bt-p)*nspd<=ZMAX&&bt<=TOTAL;bt+=1){const q=pj((bt-p)*nspd),isBar=bt%4===0,bow=archOf(q.hw);
+  for(let bt=Math.max(0,Math.ceil(p));(bt-p)*nspd<=ZMAX&&bt<=TOTAL;bt+=1){const q=pj((bt-p)*nspd),isBar=bt%4===0,bow=q.hw*.016; // 마디선 휨은 따로(이미 맞춰둔 모양 유지)
     const ln=()=>{g.beginPath();g.moveTo(CX-q.hw,q.y);g.quadraticCurveTo(CX,q.y-bow*2,CX+q.hw,q.y);g.stroke()};
     const fa=1;
     if(isBar){ // 마디선: 회색, 더 둥글게 휘고 양옆은 페이드
