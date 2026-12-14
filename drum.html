@@ -2692,9 +2692,29 @@ const SMPSRC={"K": "data:audio/wav;base64,UklGRtRSAABXQVZFZm10IBAAAAABAAEARKwAAI
     const ids=[];SD.bars.forEach((b,i)=>{if(b[0]===li)ids.push(i)});const sig=ids.map(i=>BARS[i+1]).join("|"),ck=setK+li;
     const old=cim.get(ck);if(old&&old.sig===sig)return old.cv;
     const W=im.naturalWidth,H=im.naturalHeight,mk=()=>{const v=document.createElement("canvas");v.width=W;v.height=H;return v},cv=mk(),m=mk(),x=cv.getContext("2d"),mx=m.getContext("2d"),u=SD.sh/4*F;
+    // 음표 머리만 정확히 칠함: ① 채보 위치 근처에서 잉크가 제일 많은 자리로 머리 중심을 다시 찾고
+    // ② 그 둘레 잉크 중 오선(가로로 길고 얇음)·기둥(세로로 길고 얇음)은 빼고 머리 잉크만 색칠
+    mx.drawImage(im,0,0);const A=mx.getImageData(0,0,W,H).data,out=mx.createImageData(W,H),O=out.data;mx.clearRect(0,0,W,H);
+    const ink=(px,py)=>px>=0&&py>=0&&px<W&&py<H&&A[(py*W+px)*4+3]>110,th=Math.max(2,u*.24),lg=u*.95,cap=Math.ceil(u*1.4);
+    const run=(px,py,dx,dy)=>{let n=0;for(let k=1;k<=cap&&ink(px+dx*k,py+dy*k);k++)n++;return n};
+    const hex=h=>{const v=parseInt(String(h).slice(1),16);return[v>>16&255,v>>8&255,v&255]};
+    const paint=(cx,cy,rgb,kd)=>{const R=Math.round(u*(kd==="c"?.3:kd==="x"?.45:.7)),ty=Math.round(u*.28);let bx=cx,by=cy,best=-1;
+      for(let dy=-ty;dy<=ty;dy++)for(let dx=-R;dx<=R;dx++){let sm=0;const ax=u*.5,ay=u*.38;
+        for(let yy=-Math.ceil(ay);yy<=ay;yy++)for(let xx2=-Math.ceil(ax);xx2<=ax;xx2++)if((xx2*xx2)/(ax*ax)+(yy*yy)/(ay*ay)<=1&&ink(Math.round(cx+dx+xx2),Math.round(cy+dy+yy)))sm++;
+        const sc2=sm-Math.abs(dx)*.02;if(sc2>best){best=sc2;bx=cx+dx;by=cy+dy}}
+      const rx=u*(kd==="c"?1.02:kd==="x"?.88:.84),ry=u*(kd==="c"?1.02:kd==="x"?.82:.7);
+      for(let yy=Math.floor(by-ry);yy<=by+ry;yy++)for(let xx2=Math.floor(bx-rx);xx2<=bx+rx;xx2++){
+        const ex=(xx2-bx)/rx,ey=(yy-by)/ry;if(ex*ex+ey*ey>1||!ink(xx2,yy))continue;
+        const h=run(xx2,yy,-1,0)+run(xx2,yy,1,0)+1,v=run(xx2,yy,0,-1)+run(xx2,yy,0,1)+1;
+        if((v<=th&&h>=lg)||(h<=th&&v>=lg))continue;   // 오선·덧줄 / 음표 기둥
+        const o=(yy*W+xx2)*4;O[o]=rgb[0];O[o+1]=rgb[1];O[o+2]=rgb[2];O[o+3]=A[o+3]}
+      // 가장자리 흐린 픽셀(안티에일리어싱)도 바로 옆이 칠해졌으면 같이 칠함 → 회색 테두리 안 남게
+      for(let yy=Math.floor(by-ry-1);yy<=by+ry+1;yy++)for(let xx2=Math.floor(bx-rx-1);xx2<=bx+rx+1;xx2++){if(xx2<1||yy<1||xx2>=W-1||yy>=H-1)continue;
+        const o=(yy*W+xx2)*4,a=A[o+3];if(a<=8||a>110||O[o+3])continue;
+        if(O[o-4+3]>110||O[o+4+3]>110||O[o-W*4+3]>110||O[o+W*4+3]>110){O[o]=rgb[0];O[o+1]=rgb[1];O[o+2]=rgb[2];O[o+3]=a}}};
     ids.forEach(i=>{const b=SD.bars[i];String(BARS[i+1]||"").split(" ").forEach((slot,si)=>slot.split("/").forEach((tok,j,a)=>{if(tok==="-")return;
-      const xx=xAt(b,si*.5+j*.5/a.length)*F;[...tok].forEach(c=>{if(YP[c]===undefined)return;mx.fillStyle=COL[c]||"#fff";mx.beginPath();mx.arc(xx,SD.st*F+YP[c]*u,u*.72,0,7);mx.fill()})}))});
-    mx.globalCompositeOperation="destination-in";mx.drawImage(im,0,0);x.drawImage(im,0,0);x.drawImage(m,0,0);
+      const xx=xAt(b,si*.5+j*.5/a.length)*F;[...tok].forEach(c=>{if(YP[c]===undefined)return;paint(Math.round(xx),Math.round(SD.st*F+YP[c]*u),hex(COL[c]||"#ffffff"),c==="C"?"c":"HORP".includes(c)?"x":"n")})}))});
+    mx.putImageData(out,0,0);x.drawImage(im,0,0);x.drawImage(m,0,0);
     cv._v=++cimV;cim.delete(ck);cim.set(ck,{sig,cv});while(cim.size>18){const o=cim.keys().next().value,c=cim.get(o).cv;c.width=c.height=0;cim.delete(o)}return cv};
   // 넓은 화면은 한 줄 통째로, 좁은 화면은 2마디씩 끊어서
   let segs=[],segN=-1;
