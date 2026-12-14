@@ -2838,7 +2838,11 @@ const SMPSRC={"K": "data:audio/wav;base64,UklGRtRSAABXQVZFZm10IBAAAAABAAEARKwAAI
   pk.querySelector("h3").innerHTML='노래 고르기<span class="sx" aria-label="닫기">✕</span>';
   const open=()=>{pk.hidden=false},close=()=>{pk.hidden=true};
   $("songH").onclick=open;$("songH").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();open()}};
-  pk.onclick=e=>{const b=e.target.closest("[data-song]");if(!b||b.dataset.song===SONG_ID){close();return}location.search="?song="+b.dataset.song};
+  pk.onclick=e=>{const b=e.target.closest("[data-song]");if(!b||b.dataset.song===SONG_ID){close();return}
+    // 바로 창 닫고 "불러오는 중" 띄운 뒤, 주소는 그대로 두고 새로고침 (주소가 바뀌면 큰 페이지를 처음부터 다시 받아서 멈춘 것처럼 보임)
+    const id=b.dataset.song;try{localStorage.setItem("drumSong",id)}catch(_){}close();if(playing||counting)pause();
+    const ov=document.createElement("div");ov.id="swOv";ov.textContent=SONGS[id].title+" 불러오는 중…";document.body.appendChild(ov);
+    requestAnimationFrame(()=>setTimeout(()=>{if(new URLSearchParams(location.search).has("song"))location.replace(location.pathname);else location.reload()},30))};
   if(SONG_ID!=="toesa"){const c=document.querySelector(".chartg");if(c)c.hidden=true}const hb=$("hudBpm");if(hb)hb.textContent=BPM})();
 </script>
 <script>
@@ -3176,6 +3180,7 @@ body.pad #audDiag{grid-column:1/-1;margin-top:4px!important}
   try{if(localStorage.getItem("drumMidi")==="1")start(false)}catch(e){}})();
 </script>
 <style>
+#swOv{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;background:rgba(0,0,0,.82);color:#fff;font:700 20px var(--body,system-ui)}
 #dock .dc #met[data-m="1"]{background:#2C2C2E!important;color:var(--gb)!important;box-shadow:inset 0 0 0 2px var(--gb)!important}
 #met svg{width:15px;height:15px;vertical-align:-3px;margin-right:4px}
 /* 노래 켜고 끄기: 독에 아이콘 버튼 */
