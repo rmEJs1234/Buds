@@ -1251,7 +1251,7 @@ function play(noLead){
     timer=setInterval(tick,25);tick();
   },noLead?0:RW_MS);
 }
-function pause(){const wc=counting;if(counting){clearTimeout(cdT);counting=false;if(au)au.muted=!drmOn;if(au2)au2.muted=!vocOn}
+function pause(){poke();const wc=counting;if(counting){clearTimeout(cdT);counting=false;if(au)au.muted=!drmOn;if(au2)au2.muted=!vocOn}
   let np=wc?rwFrom:Math.max(cur(),0);if(!wc&&playing&&np<countEnd)np=countEnd;
   bkAt=wc||!playing?null:np;pos=np;playing=false;wake(false);hold=false;pre=false;waStop();if(au)au.pause();if(au2)au2.pause();clearInterval(timer);$("play").textContent="▶ 시작"}
 $("play").onclick=()=>playing||counting?pause():play();
@@ -1408,7 +1408,7 @@ function mkbg(){bgc.width=Math.max(2,W|0);bgc.height=Math.max(2,H|0);const b=bgc
 function fit(){const r=cv.getBoundingClientRect(),d=LOW?LDPR():(window.devicePixelRatio||1);if(r.width===W&&r.height===H&&cv.width===Math.round(W*d)&&cv.height===Math.round(H*d))return;W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0);mkbg()}
 window.addEventListener("resize",fit);fit();try{new ResizeObserver(fit).observe($("lanes"))}catch(e){}
 const parts=[];const glow={},noMotion=matchMedia('(prefers-reduced-motion:reduce)').matches;const pads={};LANES.forEach(l=>pads[l]=$("p-"+l));
-function flash(c){
+function flash(c){poke();
   const el=pads[c==="O"?"H":c];glow[c==="K"?"K":laneOf(c)]=performance.now();
   heat=Math.min(1,heat+.07);
   if(c==="K"&&!noMotion&&!LOW){const t=performance.now();for(let i=0;i<(LOW?7:14);i++)parts.push({li:0,e:i%2?1:-1,t,k:1,cym:false,w:i%4===0,sz:3+Math.random()*4,vx:(i%2?1:-1)*(-20-Math.random()*140),vy:-(60+Math.random()*200)})}
@@ -1734,8 +1734,12 @@ function hitInput(target){
   }
 }
 let lastBar=-1,lastSec=-1,lastBeat=-1,lastCount="";
-let SPK=null;
+let SPK=null,lastAct=performance.now(),lastDraw=0;
+// 배터리: 멈춰 있고 손도 안 대면 그리기를 쉼 (1초에 1번만 확인용으로 그림). 손대면 1.5초 동안은 정상
+const poke=()=>{lastAct=performance.now()};["pointerdown","pointermove","keydown","wheel","input","change","resize","orientationchange","visibilitychange"].forEach(ev=>addEventListener(ev,poke,{capture:true,passive:true}));
+const idleNow=()=>!playing&&!counting&&performance.now()-lastAct>1500&&!(typeof parts!=="undefined"&&parts.length);
 function frame(){
+  if(idleNow()&&performance.now()-lastDraw<1000){requestAnimationFrame(frame);return}lastDraw=performance.now();
   // 노래 고르는 창 떠 있고 멈춰 있으면 트랙 다시 안 그림 (아이패드 렉 원인)
   SPK=SPK||document.getElementById("songPick");if(SPK&&!SPK.hidden&&!playing&&!counting){requestAnimationFrame(frame);return}
   const nspd=nsEff();
@@ -2419,7 +2423,7 @@ $("ctlTog").after($("play"));
     const a=ps[Math.max(0,i)],b=ps[Math.min(ps.length-1,i+1)];
     const c=i<0?ps[0].offsetTop-ps[0].offsetHeight*.6:gap?(a.offsetTop+a.offsetHeight+b.offsetTop)/2:a.offsetTop+a.offsetHeight/2;
     list.style.transform="translateY("+(box.clientHeight/2-c).toFixed(1)+"px)"}
-  function lp(){
+  let lpI=0;function lp(){if(idleNow()&&performance.now()-lpI<500){requestAnimationFrame(lp);return}lpI=performance.now();
     const port=H>W*1.15;const h=Math.max(70,Math.round(__TT-(port?214:96)));if(Math.abs(h-lastH)>1){lastH=h;box.style.height=h+"px";key=""}
     if(L.length){const t=cur()/BPS+off()+.12;let i=-1;for(let k=0;k<L.length;k++){if(L[k].t<=t)i=k;else break}
       const gap=i>=0&&t-L[i].t>9&&(i+1>=L.length||L[i+1].t-t>2),k2=i+"|"+gap;
@@ -2452,7 +2456,7 @@ $("ctlTog").after($("play"));
   const setSide=v=>{document.body.classList.toggle("side-open",v);gear.setAttribute("aria-pressed",v);setTimeout(fit,340)};
   gear.onclick=()=>setSide(!document.body.classList.contains("side-open"));$("sideX").onclick=()=>setSide(false);
   let lb=-1,lr=-1,lbt=-1,lm=null;const arm=document.getElementById("mArm"),beats=[...$("hudBeats").children];
-  function loop(){const p=cur(),bi=Math.min(Math.floor(Math.max(p,0)/4),ORDER.length-1);
+  let lI=0;function loop(){if(idleNow()&&performance.now()-lI<500){requestAnimationFrame(loop);return}lI=performance.now();const p=cur(),bi=Math.min(Math.floor(Math.max(p,0)/4),ORDER.length-1);
     if(bi!==lb){lb=bi;$("hudBar").textContent=ORDER[bi]}
     if(rate!==lr){lr=rate;$("hudBpm").textContent=Math.round(BPM*rate);$("hudRate").textContent=rate===1?"":Math.round(rate*100)+"%"}
     const bt=playing?((Math.floor(p)%4)+4)%4:-1;if(bt!==lbt){lbt=bt;beats.forEach((d,i)=>d.classList.toggle("on",i===bt))}
