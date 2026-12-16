@@ -823,6 +823,9 @@ body.low *{backdrop-filter:none!important;-webkit-backdrop-filter:none!important
       <button data-lat="0.02" aria-label="지연 늘리기">+</button>
     </div>
   </div>
+  <div class="grp"><span class="cap">메트로놈</span>
+    <div class="row"><input type="range" id="metVol" min="0" max="150" step="5" aria-label="메트로놈 소리 크기"><button id="metVolV" disabled>100%</button></div>
+  </div>
   <div class="grp tools"><span class="cap">도구</span>
     <div class="row">
       <button id="song">음원·가사 불러오기</button>
@@ -1157,7 +1160,9 @@ const VOICE={
   M:t=>tone(t,170,105,.8,.28),
   F:t=>tone(t,115,70,.9,.34)
 };
-function click(t,strong){tone(t,strong?1900:1400,strong?1900:1400,.35,.04,"square")}
+let metVol=1;try{const v=parseFloat(localStorage.getItem("drumMetVol"));if(v>=0&&v<=1.5)metVol=v}catch(e){}
+function click(t,strong){if(metVol>0)tone(t,strong?1900:1400,strong?1900:1400,.35*metVol,.04,"square")}
+function stick(t,first){if(metVol>0){tone(t,1900,1700,(first?.45:.32)*metVol,.035,"triangle");nz(t,3500,.18*metVol,.025)}} // 카운트 스틱 딱
 
 // ── 재생 엔진 (박 단위)
 const BPM=SG.bpm,BPS=BPM/60;let rate=1,playing=false,pos=0,anchorPos=0,anchorTime=0,ai=0,vi=0,nextClick=0,countEnd=0,loopOn=false,sndOn=true,metOn=false,metVis=false,timer=null;
@@ -1210,7 +1215,9 @@ function tick(){
     ai++;
   }
   while(nextClick<ahead&&nextClick<TOTAL){
-    if(ctx&&metOn)click(Math.max(timeOf(nextClick),ctx.currentTime),((nextClick%4)+4)%4===0);
+    // 카운트(4·3·2·1) 박은 메트로놈이랑 같은 오디오 시계로 정확히: 메트로놈 소리 켜져 있으면 메트로놈 소리, 아니면 스틱 소리 (둘이 겹쳐 엇박 나지 않게 하나만)
+    if(ctx){const t=Math.max(timeOf(nextClick),ctx.currentTime),inCnt=cdOn&&nextClick>=countEnd-4&&nextClick<countEnd;
+      if(inCnt){if(metOn)click(t,nextClick===countEnd-4);else stick(t,nextClick===countEnd-4)}else if(metOn)click(t,((nextClick%4)+4)%4===0)}
     nextClick++;
   }
 }
@@ -2150,7 +2157,6 @@ function frame(){
   const cnt=cdOn&&playing&&p<countEnd&&countEnd-p<=4?String(Math.ceil(countEnd-p-1e-6)):"";  // 드러머 카운트처럼 마지막 4박에 4·3·2·1 (4는 준비, 3부터 같이 침)
   if(cnt!==lastCount){const was=lastCount;lastCount=cnt;const ce=$("count"),w=$("cdW"),n=$("cdN");ce.style.display=cnt?"flex":"none";
     if(cnt){n.textContent=cnt;n.style.color=cnt==="4"?"#8E8E93":"";
-      if(ctx){const t=ctx.currentTime;tone(t,1900,1700,cnt==="4"?.45:.32,.035,"triangle");nz(t,3500,.18,.025)} // 스틱 딱 소리
       w.classList.remove("ping");void w.offsetWidth;w.classList.add("ping");
       if(n.animate)n.animate([{transform:"scale(.4)",opacity:0},{transform:"scale(1)",opacity:1}],{duration:420,easing:"cubic-bezier(.3,1.35,.4,1)"});
       if(!was&&w.animate)w.animate([{transform:"scale(.6)",opacity:0},{transform:"scale(1)",opacity:1}],{duration:380,easing:"cubic-bezier(.3,1.35,.4,1)"})}}
@@ -3179,6 +3185,10 @@ body.pad #audDiag{grid-column:1/-1;margin-top:4px!important}
     v.innerHTML=IC[k];v.dataset.m=k;v.setAttribute("aria-pressed",k!==3);v.setAttribute("aria-label","소리: "+FULL[k]+" (누르면 바뀜)")};
   v.onclick=()=>{let k=(m+1)%4;if(k===2&&!ndBlob)k=3;apply(k)};
   new MutationObserver(()=>{if(!v.hidden&&!v.dataset.m)apply(0)}).observe(v,{attributes:true,attributeFilter:["hidden"]});if(!v.hidden)apply(0)})();
+// 메트로놈(카운트 포함) 소리 크기
+(()=>{const r=$("metVol"),v=$("metVolV");if(!r)return;r.value=Math.round(metVol*100);v.textContent=r.value+"%";
+  r.oninput=()=>{metVol=r.value/100;v.textContent=r.value+"%";try{localStorage.setItem("drumMetVol",metVol)}catch(e){}};
+  r.onchange=()=>{initAudio();if(ctx){if(ctx.state==="suspended")ctx.resume();click(ctx.currentTime+.02,true)}}})(); // 놓으면 미리듣기
 // MIDI 전자드럼: GM 드럼 노트 번호 → 악기 (직접 플레이면 판정, 아니면 패드만 번쩍)
 (()=>{const b=$("midiBtn");if(!b)return;
   const MAP={35:"K",36:"K",37:"S",38:"S",39:"S",40:"S",42:"H",44:"H",22:"H",46:"O",26:"O",49:"C",52:"C",55:"C",57:"C",51:"R",53:"R",59:"R",48:"T",50:"T",45:"M",47:"M",41:"F",43:"F",58:"F"};
@@ -3196,6 +3206,7 @@ body.pad #audDiag{grid-column:1/-1;margin-top:4px!important}
 </script>
 <style>
 #swOv{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;background:rgba(0,0,0,.82);color:#fff;font:700 20px var(--body,system-ui)}
+#metVol{flex:1;min-width:120px;accent-color:var(--gb)}
 #dock .dc #met[data-m="1"]{background:#2C2C2E!important;color:var(--gb)!important;box-shadow:inset 0 0 0 2px var(--gb)!important}
 #met svg{width:15px;height:15px;vertical-align:-3px;margin-right:4px}
 /* 노래 켜고 끄기: 독에 아이콘 버튼 */
