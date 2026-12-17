@@ -1445,7 +1445,7 @@ document.querySelectorAll("[data-nudge]").forEach(b=>b.onclick=()=>{
 });
 function waDecode(blob,slot){try{initAudio();if(!ctx)return;blob.arrayBuffer().then(ab=>new Promise((res,rej)=>ctx.decodeAudioData(ab,res,rej))).then(buf=>{WA[slot]=buf}).catch(()=>{})}catch(e){}}
 // 느린 속도용으로 늘려둔 버퍼(음 높이 그대로). 켜져 있는 트랙만 늘림
-const stNeed=()=>[drmOn&&"b1",vocOn&&(ndOn?"b3":"b2")].filter(Boolean);
+const stNeed=()=>[drmOn&&"b1",vocOn&&(ndOn?"b3":"b2")].filter(k=>k&&WA[k]); // 음원이 한 개뿐인 곡(혜성)은 없는 트랙을 기다리지 않음
 const stOK=()=>rate===1||!!(WA.st&&WA.st.r===rate&&stNeed().every(k=>WA.st[k]));
 function waBufs(){const S=rate!==1&&WA.st&&WA.st.r===rate?WA.st:null;return{b1:S?S.b1:WA.b1,bv:S?(ndOn?S.b3:S.b2):(ndOn&&WA.b3?WA.b3:WA.b2),pr:S?1:rate,os:S?1/rate:1}}
 function useWA(){return !!ctx&&!!WA.b1&&(!au2||!!WA.b2)&&(!ndOn||!!WA.b3)&&stOK()}
