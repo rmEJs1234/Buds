@@ -1293,6 +1293,7 @@ const VOICE={
 };
 let metVol=1;try{const v=parseFloat(localStorage.getItem("drumMetVol"));if(v>=0&&v<=1.5)metVol=v}catch(e){}
 function click(t,strong){if(metVol>0)tone(t,strong?1900:1400,strong?1900:1400,.35*metVol,.04,"square")}
+const CNT=5; // 카운트 박 수
 function stick(t,first){if(metVol>0){tone(t,1900,1700,(first?.45:.32)*metVol,.035,"triangle");nz(t,3500,.18*metVol,.025)}} // 카운트 스틱 딱
 
 // ── 재생 엔진 (박 단위)
@@ -1347,8 +1348,8 @@ function tick(){
   }
   while(nextClick<ahead&&nextClick<TOTAL){
     // 카운트(4·3·2·1) 박은 메트로놈이랑 같은 오디오 시계로 정확히: 메트로놈 소리 켜져 있으면 메트로놈 소리, 아니면 스틱 소리 (둘이 겹쳐 엇박 나지 않게 하나만)
-    if(ctx){const t=Math.max(timeOf(nextClick),ctx.currentTime),inCnt=cdOn&&nextClick>=countEnd-4&&nextClick<countEnd;
-      if(inCnt){if(metOn)click(t,nextClick===countEnd-4);else stick(t,nextClick===countEnd-4)}else if(metOn)click(t,((nextClick%4)+4)%4===0)}
+    if(ctx){const t=Math.max(timeOf(nextClick),ctx.currentTime),inCnt=cdOn&&nextClick>=countEnd-CNT&&nextClick<countEnd;
+      if(inCnt){if(metOn)click(t,nextClick===countEnd-CNT);else stick(t,nextClick===countEnd-CNT)}else if(metOn)click(t,((nextClick%4)+4)%4===0)}
     nextClick++;
   }
 }
@@ -1372,7 +1373,7 @@ function play(noLead){
   if(pos>=TOTAL-2||pos<0)pos=0;
   // 맨 처음부터 틀 때는 3.5초 이상 기다렸다 시작 (마디 단위로 늘림)
   // 4·3·2·1 카운트(마지막 4박) 앞에 최소 2초는 비워둠 → 느린 곡(사랑으로 62bpm)도 누르자마자 4가 안 뜸
-  const L=pos<1e-6?Math.max(LEAD*Math.max(1,Math.ceil(3.5*BPM*rate/60/LEAD)),4+Math.ceil(2*BPM*rate/60)):LEAD;
+  const L=pos<1e-6?Math.max(LEAD*Math.max(1,Math.ceil(3.5*BPM*rate/60/LEAD)),CNT+Math.ceil(2*BPM*rate/60)):Math.max(LEAD,CNT);
   // 누른 순간에 재생 권한만 미리 열어두고(무음). WebAudio로 틀 땐 생략: 미디어 요소를 틀면 애플 '지금 재생 중'에 뜸
   const wa=useWA();
   if(au&&!wa){au.muted=true;const pr=au.play();if(pr&&pr.then)pr.then(()=>{if(counting)au.pause()}).catch(()=>{})}
@@ -2286,13 +2287,13 @@ function frame(){
   if(si!==lastSec){lastSec=si;chipEls.forEach((c,i)=>c.classList.toggle("on",i===si));const ch=$("chips"),c=chipEls[si];ch.scrollTo({left:c.offsetLeft-ch.clientWidth/2+c.offsetWidth/2,top:c.offsetTop-ch.offsetTop-ch.clientHeight/2+c.offsetHeight/2,behavior:"smooth"})}
   const bt=playing?((Math.floor(p)%4)+4)%4:-1;
   if(bt!==lastBeat){lastBeat=bt;beatEls.forEach((d,i)=>d.classList.toggle("on",i===bt))}
-  const cnt=cdOn&&playing&&p<countEnd&&countEnd-p<=4?String(Math.ceil(countEnd-p-1e-6)):"";  // 드러머 카운트처럼 마지막 4박에 4·3·2·1 (4는 준비, 3부터 같이 침)
+  const cnt=cdOn&&playing&&p<countEnd&&countEnd-p<=CNT?String(Math.ceil(countEnd-p-1e-6)):"";  // 드러머 카운트처럼 마지막 CNT박에 5·4·3·2·1 (첫 숫자는 준비, 다음부터 같이 침)
   if(cnt!==lastCount){const was=lastCount;lastCount=cnt;const ce=$("count"),w=$("cdW"),n=$("cdN");ce.style.display=cnt?"flex":"none";
-    if(cnt){n.textContent=cnt;n.style.color=cnt==="4"?"#8E8E93":"";
+    if(cnt){n.textContent=cnt;n.style.color=cnt===String(CNT)?"#8E8E93":"";
       w.classList.remove("ping");void w.offsetWidth;w.classList.add("ping");
       if(n.animate)n.animate([{transform:"scale(.4)",opacity:0},{transform:"scale(1)",opacity:1}],{duration:420,easing:"cubic-bezier(.3,1.35,.4,1)"});
       if(!was&&w.animate)w.animate([{transform:"scale(.6)",opacity:0},{transform:"scale(1)",opacity:1}],{duration:380,easing:"cubic-bezier(.3,1.35,.4,1)"})}}
-  if(cnt)$("cdW").style.setProperty("--p",Math.min(1,Math.max(0,(p-countEnd+4)/4)).toFixed(3));
+  if(cnt)$("cdW").style.setProperty("--p",Math.min(1,Math.max(0,(p-countEnd+CNT)/CNT)).toFixed(3));
   {const pc=Math.min(Math.max(p,0),TOTAL)/TOTAL*100;$("prog").style.width=pc+"%";$("sKnob").style.left=pc+"%";
    const sc=Math.floor(Math.min(Math.max(p,0),TOTAL)/BPS);if(sc!==lastSecT){lastSecT=sc;$("tCur").textContent=mmss(sc)}}
   try{chFollow(p)}catch(e){}
