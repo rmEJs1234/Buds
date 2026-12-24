@@ -1293,7 +1293,7 @@ const VOICE={
 };
 let metVol=1;try{const v=parseFloat(localStorage.getItem("drumMetVol"));if(v>=0&&v<=1.5)metVol=v}catch(e){}
 function click(t,strong){if(metVol>0)tone(t,strong?1900:1400,strong?1900:1400,.35*metVol,.04,"square")}
-const CNT=SONG_ID==="love"?10:5; // 카운트 박 수 (사랑으로는 10부터)
+const CNT=SONG_ID==="love"?7:5; // 카운트 박 수 (사랑으로는 7부터)
 function stick(t,first){if(metVol>0){tone(t,1900,1700,(first?.45:.32)*metVol,.035,"triangle");nz(t,3500,.18*metVol,.025)}} // 카운트 스틱 딱
 
 // ── 재생 엔진 (박 단위)
@@ -1373,7 +1373,7 @@ function play(noLead){
   if(pos>=TOTAL-2||pos<0)pos=0;
   // 맨 처음부터 틀 때는 3.5초 이상 기다렸다 시작 (마디 단위로 늘림)
   // 4·3·2·1 카운트(마지막 4박) 앞에 최소 2초는 비워둠 → 느린 곡(사랑으로 62bpm)도 누르자마자 4가 안 뜸
-  const L=pos<1e-6?(SONG_ID==="love"?CNT:Math.max(LEAD*Math.max(1,Math.ceil(3.5*BPM*rate/60/LEAD)),CNT+Math.ceil(2*BPM*rate/60))):Math.max(LEAD,CNT);   // 사랑으로는 누르자마자 10·9·…·1 카운트
+  const L=pos<1e-6?(SONG_ID==="love"?CNT:Math.max(LEAD*Math.max(1,Math.ceil(3.5*BPM*rate/60/LEAD)),CNT+Math.ceil(2*BPM*rate/60))):Math.max(LEAD,CNT);   // 사랑으로는 누르자마자 7·6·…·1 카운트
   // 누른 순간에 재생 권한만 미리 열어두고(무음). WebAudio로 틀 땐 생략: 미디어 요소를 틀면 애플 '지금 재생 중'에 뜸
   const wa=useWA();
   if(au&&!wa){au.muted=true;const pr=au.play();if(pr&&pr.then)pr.then(()=>{if(counting)au.pause()}).catch(()=>{})}
