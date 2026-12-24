@@ -2394,7 +2394,7 @@ function frame(){
   if(bt!==lastBeat){lastBeat=bt;beatEls.forEach((d,i)=>d.classList.toggle("on",i===bt))}
   const cnt=cdOn&&playing&&p<countEnd&&countEnd-p<=CNT?String(Math.ceil(countEnd-p-1e-6)):"";  // 드러머 카운트처럼 마지막 CNT박에 5·4·3·2·1 (첫 숫자는 준비, 다음부터 같이 침)
   if(cnt!==lastCount){const was=lastCount;lastCount=cnt;const ce=$("count"),w=$("cdW"),n=$("cdN");ce.style.display=cnt?"flex":"none";
-    if(cnt){n.textContent=cnt;n.style.color=cnt===String(CNT)?"#8E8E93":"";
+    if(cnt){n.textContent=cnt;n.style.color=+cnt>4?"#8E8E93":"";   // 4·3·2·1만 밝게, 그 앞은 준비 박이라 어둡게
       w.classList.remove("ping");void w.offsetWidth;w.classList.add("ping");
       if(n.animate)n.animate([{transform:"scale(.4)",opacity:0},{transform:"scale(1)",opacity:1}],{duration:420,easing:"cubic-bezier(.3,1.35,.4,1)"});
       if(!was&&w.animate)w.animate([{transform:"scale(.6)",opacity:0},{transform:"scale(1)",opacity:1}],{duration:380,easing:"cubic-bezier(.3,1.35,.4,1)"})}}
